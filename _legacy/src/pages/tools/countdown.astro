@@ -1,0 +1,54 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getTool } from '../../tools/registry';
+const tool = getTool('countdown')!;
+---
+
+<BaseLayout title={tool.name} description={tool.desc} active="tools">
+  <div class="page-head">
+    <a href="/tools" class="back-link">← 返回工具</a>
+    <h1>{tool.name}</h1>
+    <p>{tool.desc}</p>
+  </div>
+
+  <div class="tool-workspace card">
+    <label for="target-input">目标时间</label>
+    <div style="display: flex; gap: var(--space-2);">
+      <input id="target-input" type="datetime-local" />
+      <button id="btn-set" type="button">开始</button>
+    </div>
+    <div id="countdown-display" style="margin-top: var(--space-8); text-align: center;">
+      <div style="font-size: var(--text-sm); color: var(--color-fg-muted);" id="cd-label">设置目标时间后开始倒计时</div>
+      <div style="font-family: var(--font-mono); font-size: var(--text-xl); margin-top: var(--space-4);" id="cd-value">--</div>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  import { breakdown } from '../../tools/countdown/logic';
+  const targetInput = document.getElementById('target-input') as HTMLInputElement;
+  const label = document.getElementById('cd-label')!;
+  const value = document.getElementById('cd-value')!;
+  let target = 0;
+  let timer: number | undefined;
+
+  function tick() {
+    if (!target) return;
+    const r = breakdown(target);
+    if (r.expired) {
+      label.textContent = '时间到';
+      value.textContent = '00 : 00 : 00 : 00';
+      if (timer) clearInterval(timer);
+      return;
+    }
+    label.textContent = '剩余';
+    value.textContent = `${r.days} 天 ${String(r.hours).padStart(2, '0')} : ${String(r.minutes).padStart(2, '0')} : ${String(r.seconds).padStart(2, '0')}`;
+  }
+  document.getElementById('btn-set')!.addEventListener('click', () => {
+    target = new Date(targetInput.value).getTime();
+    if (Number.isNaN(target)) { label.textContent = '无效时间'; return; }
+    if (timer) clearInterval(timer);
+    tick();
+    timer = window.setInterval(tick, 1000);
+  });
+</script>

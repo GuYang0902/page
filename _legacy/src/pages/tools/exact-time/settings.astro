@@ -1,0 +1,339 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="精确时间 · 配置" description="自定义精确时间的颜色、动效、大小布局" active="tools">
+  <div class="page-head">
+    <a href="/tools/exact-time" class="back-link">← 返回时钟</a>
+    <h1>时钟配置</h1>
+    <p>调整颜色、动效、大小布局与毫秒显示，实时预览，保存后对时钟页生效。</p>
+  </div>
+
+  <div class="settings-layout">
+    <div class="settings-panel card">
+      <section class="cfg-group">
+        <h2 class="cfg-title">颜色</h2>
+        <div class="cfg-row">
+          <label for="cfg-text">时钟文字颜色</label>
+          <div class="color-field">
+            <input type="color" id="cfg-text-picker" value="#1d1d1f" />
+            <input type="text" id="cfg-text" placeholder="留空跟随主题" />
+            <button type="button" class="mini-btn" data-clear="cfg-text">跟随主题</button>
+          </div>
+        </div>
+        <div class="cfg-row">
+          <label for="cfg-accent">强调色（节气 / 毫秒 / 高亮）</label>
+          <div class="color-field">
+            <input type="color" id="cfg-accent-picker" value="#0071e3" />
+            <input type="text" id="cfg-accent" placeholder="留空跟随主题" />
+            <button type="button" class="mini-btn" data-clear="cfg-accent">跟随主题</button>
+          </div>
+        </div>
+        <div class="cfg-row">
+          <label for="cfg-bg">卡片背景色</label>
+          <div class="color-field">
+            <input type="color" id="cfg-bg-picker" value="#ffffff" />
+            <input type="text" id="cfg-bg" placeholder="留空跟随主题" />
+            <button type="button" class="mini-btn" data-clear="cfg-bg">跟随主题</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="cfg-group">
+        <h2 class="cfg-title">动效与毫秒</h2>
+        <div class="cfg-row">
+          <label for="cfg-animation">秒数切换动效</label>
+          <select id="cfg-animation">
+            <option value="none">无</option>
+            <option value="fade">淡入</option>
+            <option value="flip">翻转</option>
+            <option value="blur">模糊</option>
+          </select>
+        </div>
+        <div class="cfg-row cfg-inline">
+          <label for="cfg-ms">显示毫秒</label>
+          <input type="checkbox" id="cfg-ms" />
+        </div>
+      </section>
+
+      <section class="cfg-group">
+        <h2 class="cfg-title">大小与布局</h2>
+        <div class="cfg-row">
+          <label for="cfg-size">时钟字号 <span class="cfg-val" id="cfg-size-val">8rem</span></label>
+          <input type="range" id="cfg-size" min="3" max="16" step="0.5" value="8" />
+        </div>
+        <div class="cfg-row">
+          <label for="cfg-spacing">字间距 <span class="cfg-val" id="cfg-spacing-val">-0.02em</span></label>
+          <input type="range" id="cfg-spacing" min="-0.1" max="0.2" step="0.01" value="-0.02" />
+        </div>
+        <div class="cfg-row">
+          <label for="cfg-align">对齐方式</label>
+          <select id="cfg-align">
+            <option value="left">左对齐</option>
+            <option value="center">居中</option>
+            <option value="right">右对齐</option>
+          </select>
+        </div>
+        <div class="cfg-row cfg-inline">
+          <label for="cfg-sun">显示日出日落</label>
+          <input type="checkbox" id="cfg-sun" />
+        </div>
+        <div class="cfg-row cfg-inline">
+          <label for="cfg-world">显示世界时钟</label>
+          <input type="checkbox" id="cfg-world" />
+        </div>
+      </section>
+
+      <div class="cfg-actions">
+        <button type="button" id="btn-save" class="primary-btn">保存配置</button>
+        <button type="button" id="btn-reset" class="mini-btn">恢复默认</button>
+        <span id="save-msg" class="save-msg"></span>
+      </div>
+    </div>
+
+    <div class="settings-preview">
+      <div class="preview-label">实时预览</div>
+      <div class="clock-hero card" id="preview-hero">
+        <div class="clock-location">北京, 中国 · Asia/Shanghai · GMT+08:00</div>
+        <div class="clock-main" id="preview-main">
+          <span id="preview-hh">--</span><span class="colon">:</span><span id="preview-mm">--</span><span class="colon">:</span><span id="preview-ss" class="sec">--</span><span class="clock-ms" id="preview-ms">.000</span>
+        </div>
+        <div class="clock-date" id="preview-date">Monday, 21 December, 2026, week 52</div>
+        <div class="clock-term">冬至 · Winter Solstice</div>
+        <div class="sun-row" id="preview-sun">
+          <div class="sun-item"><span class="sun-label">日出</span><span class="sun-value">07:33</span></div>
+          <div class="sun-item"><span class="sun-label">日落</span><span class="sun-value">16:53</span></div>
+          <div class="sun-item"><span class="sun-label">日照</span><span class="sun-value">9h 20m</span></div>
+        </div>
+        <div class="preview-world" id="preview-world">世界时钟 · 6 个城市</div>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .settings-layout { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-6); margin-top: var(--space-6); align-items: start; }
+  .settings-panel { padding: var(--space-6); }
+  .cfg-group { padding-bottom: var(--space-6); margin-bottom: var(--space-6); border-bottom: 1px solid var(--color-border); }
+  .cfg-group:last-of-type { border-bottom: none; margin-bottom: var(--space-4); }
+  .cfg-title { font-size: var(--text-base); margin: 0 0 var(--space-4); color: var(--color-fg); }
+  .cfg-row { margin-bottom: var(--space-4); }
+  .cfg-row > label { display: block; font-size: var(--text-sm); color: var(--color-fg-muted); margin-bottom: var(--space-2); }
+  .cfg-inline { display: flex; align-items: center; justify-content: space-between; }
+  .cfg-inline > label { margin-bottom: 0; }
+  .cfg-val { color: var(--color-accent); font-family: var(--font-mono); }
+  .color-field { display: flex; gap: var(--space-2); align-items: center; }
+  .color-field input[type="color"] {
+    width: 40px; height: 36px; padding: 2px;
+    border: 1px solid var(--color-border); border-radius: var(--radius-sm);
+    background: var(--color-bg-elev); cursor: pointer; flex: none;
+  }
+  .color-field input[type="text"] {
+    flex: 1; min-width: 0;
+    background: var(--color-bg-elev); color: var(--color-fg);
+    border: 1px solid var(--color-border); border-radius: var(--radius-sm);
+    padding: 8px; font-size: var(--text-sm); font-family: var(--font-mono);
+  }
+  .settings-panel select, .settings-panel input[type="range"] { width: 100%; }
+  .settings-panel select {
+    background: var(--color-bg-elev); color: var(--color-fg);
+    border: 1px solid var(--color-border); border-radius: var(--radius-sm);
+    padding: 8px 12px; font-size: var(--text-sm); font-family: inherit;
+  }
+  .settings-panel input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--color-accent); cursor: pointer; }
+  .primary-btn, .mini-btn {
+    border-radius: var(--radius-sm); font-family: inherit; cursor: pointer; font-size: var(--text-sm);
+    padding: 8px 16px; transition: opacity var(--motion-fast);
+  }
+  .primary-btn { background: var(--color-accent); color: #fff; border: none; }
+  .primary-btn:hover { opacity: 0.9; }
+  .mini-btn { background: transparent; color: var(--color-fg-muted); border: 1px solid var(--color-border); padding: 8px 10px; white-space: nowrap; }
+  .mini-btn:hover { color: var(--color-accent); border-color: var(--color-accent); }
+  .cfg-actions { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+  .save-msg { font-size: var(--text-sm); color: var(--color-accent); }
+
+  .settings-preview { position: sticky; top: 72px; }
+  .preview-label { font-size: var(--text-sm); color: var(--color-fg-muted); margin-bottom: var(--space-2); }
+  #preview-hero {
+    text-align: var(--et-align, center);
+    padding: var(--space-8) var(--space-6);
+    background: var(--et-bg, var(--color-bg-elev));
+    overflow: hidden;
+  }
+  #preview-main {
+    font-family: var(--font-mono);
+    font-size: min(var(--et-main-size, 8rem), 3.2rem);
+    font-weight: 500; line-height: 1.15;
+    letter-spacing: var(--et-spacing, -0.02em);
+    margin: var(--space-3) 0 var(--space-2);
+    font-variant-numeric: tabular-nums;
+    color: var(--et-text, var(--color-fg));
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  #preview-main .colon { opacity: 0.55; }
+  #preview-main .clock-ms { font-size: 0.28em; color: var(--et-accent, var(--color-accent)); }
+  :global(#preview-ss.tick-fade) { animation: et-fade2 0.4s ease-out; }
+  :global(#preview-ss.tick-flip) { animation: et-flip2 0.35s ease-out; }
+  :global(#preview-ss.tick-blur) { animation: et-blur2 0.35s ease-out; }
+  @keyframes et-fade2 { from { opacity: 0.35; } to { opacity: 1; } }
+  @keyframes et-flip2 { from { transform: rotateX(-60deg); opacity: 0.5; } to { transform: rotateX(0); opacity: 1; } }
+  @keyframes et-blur2 { from { filter: blur(4px); opacity: 0.6; } to { filter: blur(0); opacity: 1; } }
+  #preview-date { font-size: var(--text-base); color: var(--et-text, var(--color-fg)); }
+  #preview-hero .clock-term { font-size: var(--text-xs); color: var(--et-accent, var(--color-accent)); margin-top: 4px; }
+  #preview-sun {
+    display: flex; justify-content: var(--et-justify, center); gap: var(--space-6);
+    flex-wrap: wrap; margin-top: var(--space-4); padding-top: var(--space-4);
+    border-top: 1px solid var(--color-border);
+  }
+  #preview-sun .sun-item { display: flex; flex-direction: column; gap: 2px; }
+  #preview-sun .sun-label { font-size: var(--text-xs); color: var(--color-fg-muted); }
+  #preview-sun .sun-value { font-family: var(--font-mono); font-size: var(--text-sm); }
+  .preview-world { font-size: var(--text-xs); color: var(--color-fg-muted); margin-top: var(--space-4); }
+
+  @media (max-width: 720px) {
+    .settings-layout { grid-template-columns: 1fr; }
+    .settings-preview { position: static; }
+  }
+</style>
+
+<script>
+  import { loadConfig, saveConfig, resetConfig, type ClockConfig, type AnimationStyle } from '../../../tools/exact-time/config';
+
+  const $ = (id: string) => document.getElementById(id) as HTMLElement;
+  const el = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const text = el<HTMLInputElement>('cfg-text'), accent = el<HTMLInputElement>('cfg-accent'), bg = el<HTMLInputElement>('cfg-bg');
+  const textPicker = el<HTMLInputElement>('cfg-text-picker'), accentPicker = el<HTMLInputElement>('cfg-accent-picker'), bgPicker = el<HTMLInputElement>('cfg-bg-picker');
+  const animation = el<HTMLSelectElement>('cfg-animation'), showMs = el<HTMLInputElement>('cfg-ms');
+  const size = el<HTMLInputElement>('cfg-size'), sizeVal = $('cfg-size-val');
+  const spacing = el<HTMLInputElement>('cfg-spacing'), spacingVal = $('cfg-spacing-val');
+  const align = el<HTMLSelectElement>('cfg-align'), showSun = el<HTMLInputElement>('cfg-sun'), showWorld = el<HTMLInputElement>('cfg-world');
+  const previewHero = $('preview-hero');
+  const previewMs = $('preview-ms');
+  const previewSun = $('preview-sun');
+  const previewWorld = $('preview-world');
+  const hhEl = $('preview-hh'), mmEl = $('preview-mm'), ssEl = $('preview-ss');
+  const saveMsg = $('save-msg');
+
+  const pickerFallback = { text: '#1d1d1f', accent: '#0071e3', bg: '#ffffff' };
+  const isHex = (v: string) => /^#[0-9a-fA-F]{6}$/.test(v.trim());
+
+  // 从表单读配置
+  function readForm(): ClockConfig {
+    return {
+      textColor: text.value.trim(),
+      accentColor: accent.value.trim(),
+      bgColor: bg.value.trim(),
+      showMs: showMs.checked,
+      animation: animation.value as AnimationStyle,
+      fontSize: Number(size.value),
+      align: align.value as ClockConfig['align'],
+      letterSpacing: Number(spacing.value),
+      showSun: showSun.checked,
+      showWorld: showWorld.checked,
+    };
+  }
+
+  // 同步取色器显示（只从文本框 -> 取色器，单一方向，避免冲突）
+  function syncPickers() {
+    textPicker.value = isHex(text.value) ? text.value.trim() : pickerFallback.text;
+    accentPicker.value = isHex(accent.value) ? accent.value.trim() : pickerFallback.accent;
+    bgPicker.value = isHex(bg.value) ? bg.value.trim() : pickerFallback.bg;
+  }
+
+  // 应用到预览；空颜色用 removeProperty 让 CSS 回退到主题色
+  function applyVar(name: string, value: string) {
+    if (value) previewHero.style.setProperty(name, value);
+    else previewHero.style.removeProperty(name);
+  }
+  function applyPreview(cfg: ClockConfig) {
+    applyVar('--et-text', cfg.textColor);
+    applyVar('--et-accent', cfg.accentColor);
+    applyVar('--et-bg', cfg.bgColor);
+    previewHero.style.setProperty('--et-main-size', `${cfg.fontSize}rem`);
+    previewHero.style.setProperty('--et-align', cfg.align);
+    previewHero.style.setProperty('--et-spacing', `${cfg.letterSpacing}em`);
+    previewHero.style.setProperty('--et-justify', cfg.align === 'left' ? 'flex-start' : cfg.align === 'right' ? 'flex-end' : 'center');
+    previewMs.style.display = cfg.showMs ? '' : 'none';
+    previewSun.style.display = cfg.showSun ? '' : 'none';
+    previewWorld.style.display = cfg.showWorld ? '' : 'none';
+    sizeVal.textContent = `${cfg.fontSize}rem`;
+    spacingVal.textContent = `${cfg.letterSpacing}em`;
+    syncPickers();
+  }
+
+  // 预览秒表：仅秒变化时重播动效，不整体闪烁
+  let lastSec = '';
+  const animClass: Record<AnimationStyle, string> = { none: '', fade: 'tick-fade', flip: 'tick-flip', blur: 'tick-blur' };
+  function tickPreview() {
+    const d = new Date();
+    const hh = String(d.getHours()).padStart(2, '0');
+    const mm = String(d.getMinutes()).padStart(2, '0');
+    const sec = String(d.getSeconds()).padStart(2, '0');
+    if (sec !== lastSec) {
+      lastSec = sec;
+      hhEl.textContent = hh; mmEl.textContent = mm; ssEl.textContent = sec;
+      ssEl.classList.remove('tick-fade', 'tick-flip', 'tick-blur');
+      const cls = animClass[animation.value as AnimationStyle];
+      if (cls) { void ssEl.offsetWidth; ssEl.classList.add(cls); }
+    }
+  }
+  requestAnimationFrame(function msLoop() {
+    if (showMs.checked) previewMs.textContent = `.${String(new Date().getMilliseconds()).padStart(3, '0')}`;
+    requestAnimationFrame(msLoop);
+  });
+  setInterval(tickPreview, 250);
+
+  // 文本框变化 -> 预览（取色器由 syncPickers 单向同步，不会被覆盖）
+  [text, accent, bg, animation, size, spacing, align].forEach((field) => {
+    field.addEventListener('input', () => applyPreview(readForm()));
+    field.addEventListener('change', () => applyPreview(readForm()));
+  });
+  [showMs, showSun, showWorld].forEach((field) => {
+    field.addEventListener('change', () => applyPreview(readForm()));
+  });
+
+  // 取色器 -> 文本框（唯一写入方向）
+  ([
+    [textPicker, text], [accentPicker, accent], [bgPicker, bg],
+  ] as Array<[HTMLInputElement, HTMLInputElement]>).forEach(([picker, field]) => {
+    picker.addEventListener('input', () => {
+      field.value = picker.value;
+      applyPreview(readForm());
+    });
+  });
+
+  // 跟随主题按钮：清空文本框
+  document.querySelectorAll('[data-clear]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const field = document.getElementById((btn as HTMLElement).dataset.clear!) as HTMLInputElement;
+      field.value = '';
+      applyPreview(readForm());
+    });
+  });
+
+  $('btn-save')!.addEventListener('click', () => {
+    saveConfig(readForm());
+    saveMsg.textContent = '✓ 已保存';
+    setTimeout(() => { saveMsg.textContent = ''; }, 2000);
+  });
+
+  $('btn-reset')!.addEventListener('click', () => {
+    const cfg = resetConfig();
+    loadIntoForm(cfg);
+    applyPreview(cfg);
+    saveMsg.textContent = '✓ 已恢复默认（记得点保存）';
+    setTimeout(() => { saveMsg.textContent = ''; }, 2500);
+  });
+
+  function loadIntoForm(cfg: ClockConfig) {
+    text.value = cfg.textColor; accent.value = cfg.accentColor; bg.value = cfg.bgColor;
+    showMs.checked = cfg.showMs; animation.value = cfg.animation;
+    size.value = String(cfg.fontSize); spacing.value = String(cfg.letterSpacing);
+    align.value = cfg.align; showSun.checked = cfg.showSun; showWorld.checked = cfg.showWorld;
+  }
+
+  loadIntoForm(loadConfig());
+  applyPreview(readForm());
+  tickPreview();
+</script>

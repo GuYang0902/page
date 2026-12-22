@@ -1,0 +1,40 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getTool } from '../../tools/registry';
+const tool = getTool('json-formatter')!;
+---
+
+<BaseLayout title={tool.name} description={tool.desc} active="tools">
+  <div class="page-head">
+    <a href="/tools" class="back-link">← 返回工具</a>
+    <h1>{tool.name}</h1>
+    <p>{tool.desc}</p>
+  </div>
+
+  <div class="tool-workspace card">
+    <label for="json-input">输入 JSON</label>
+    <textarea id="json-input" rows="10" placeholder='{"hello": "world"}'></textarea>
+    <div style="display: flex; gap: var(--space-2); margin: var(--space-4) 0;">
+      <button id="btn-format" type="button">格式化</button>
+      <button id="btn-minify" type="button">压缩</button>
+      <button id="btn-validate" type="button">校验</button>
+    </div>
+    <label>输出 / 状态</label>
+    <div class="result" id="json-output">等待输入…</div>
+  </div>
+</BaseLayout>
+
+<script>
+  import { format, minify, validate } from '../../tools/json-formatter/logic';
+  const input = document.getElementById('json-input') as HTMLTextAreaElement;
+  const output = document.getElementById('json-output')!;
+  function run(fn: (s: string) => string) {
+    try { output.textContent = fn(input.value); }
+    catch (e) { output.textContent = `✗ ${(e as Error).message}`; }
+  }
+  document.getElementById('btn-format')!.addEventListener('click', () => run((s) => format(s)));
+  document.getElementById('btn-minify')!.addEventListener('click', () => run((s) => minify(s)));
+  document.getElementById('btn-validate')!.addEventListener('click', () => {
+    output.textContent = validate(input.value).message;
+  });
+</script>

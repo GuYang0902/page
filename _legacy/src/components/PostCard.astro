@@ -1,0 +1,19 @@
+---
+interface Props {
+  title: string;
+  href: string;
+  date: string;
+  tag: string;
+  description: string;
+}
+const { title, href, date, tag, description } = Astro.props;
+---
+
+<article class="card">
+  <h2 class="card-title"><a href={href}>{title}</a></h2>
+  <div class="card-meta">
+    <time datetime={date}>{date}</time>
+    <span class="tag">{tag}</span>
+  </div>
+  <p class="card-excerpt">{description}</p>
+</article>

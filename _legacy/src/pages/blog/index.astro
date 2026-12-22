@@ -1,0 +1,677 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const allPosts = await getCollection('posts', ({ data }) => !data.draft);
+const sorted = allPosts.sort((a, b) => {
+  if (a.data.pinned !== b.data.pinned) return a.data.pinned ? -1 : 1;
+  return b.data.date.getTime() - a.data.date.getTime();
+});
+
+const posts = sorted.map((post, i) => ({
+  ...post,
+  index: String(i + 1).padStart(2, '0'),
+  dateStr: post.data.date.toISOString().slice(0, 10),
+  minutes: Math.max(1, Math.round((post.body?.length ?? 800) / 400)),
+}));
+
+const tags = [...new Set(posts.map((p) => p.data.tag))];
+const titleLines = ['把想明白的事，', '写下来。'];
+---
+
+<BaseLayout title="博客" active="blog" description="写下来的，都是当时真的想弄明白的事。">
+  <section class="hero" id="hero" aria-label="博客开场">
+    <canvas class="hero-canvas" id="starfield" aria-hidden="true"></canvas>
+    <div class="hero-aura aura-a" aria-hidden="true"></div>
+    <div class="hero-aura aura-b" aria-hidden="true"></div>
+    <div class="hero-grain" aria-hidden="true"></div>
+    <div class="hero-inner container">
+      <div class="hero-eyebrow hero-anim" style="--d: 80ms">
+        <span class="eyebrow-dot"></span>
+        <span>WRITING · 知行集</span>
+      </div>
+      <h1 class="hero-title">
+        {titleLines.map((line, li) => (
+          <span class="title-line">
+            {[...line].map((ch, ci) => (
+              <span class="title-char" style={`--i:${li * 10 + ci}`}>{ch}</span>
+            ))}
+          </span>
+        ))}
+      </h1>
+      <p class="hero-sub hero-anim" style="--d: 620ms">
+        写下来的，都是当时真的想弄明白的事。<br />
+        共 <strong>{posts.length}</strong> 篇文章，关于技术、产品与日常判断。
+      </p>
+      <div class="hero-scroll hero-anim" style="--d: 780ms">
+        <span>向下滚动</span>
+        <span class="scroll-arrow" aria-hidden="true">↓</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="writing-section container">
+    <div class="section-head">
+      <div>
+        <div class="section-eyebrow">RECENT</div>
+        <h2>最近写的</h2>
+      </div>
+      <p>文字、思考与读书笔记</p>
+    </div>
+
+    <div class="filters" id="filters" role="group" aria-label="按标签筛选">
+      <button class="filter-chip active" type="button" data-filter="all">全部 <span class="count">{posts.length}</span></button>
+      {tags.map((tag) => (
+        <button class="filter-chip" type="button" data-filter={tag}>
+          {tag} <span class="count">{posts.filter((p) => p.data.tag === tag).length}</span>
+        </button>
+      ))}
+    </div>
+
+    <div class="post-list" id="post-list">
+      {posts.map((post) => (
+        <article class="post-item" data-tag={post.data.tag}>
+          <a href={`/blog/${post.id}/`} class="post-link">
+            <span class="post-glow" aria-hidden="true"></span>
+            <div class="post-top">
+              <span class="post-index">{post.index}</span>
+              <span class="post-tag">{post.data.tag}</span>
+              <span class="post-meta">
+                <time datetime={post.dateStr}>{post.dateStr}</time>
+                <span class="meta-dot">·</span>
+                约 {post.minutes} 分钟
+              </span>
+            </div>
+            <h3 class="post-title">{post.data.title}</h3>
+            <p class="post-excerpt">{post.data.description}</p>
+            <div class="post-foot">
+              <span class="read-more">阅读全文</span>
+              <span class="read-arrow" aria-hidden="true">↗</span>
+            </div>
+          </a>
+        </article>
+      ))}
+    </div>
+    <p class="empty-hint" id="empty-hint" hidden>这个分类下还没有文章</p>
+  </section>
+</BaseLayout>
+
+<style>
+  :global(body) { overflow-x: clip; }
+
+  .hero {
+    --hero-bg-1: #fcfcfe;
+    --hero-bg-2: #e9eff7;
+    --hero-fg: #1d1d1f;
+    --hero-muted: #6e6e73;
+    --hero-star: 108, 138, 182;
+    --hero-aura: rgba(0, 113, 227, 0.14);
+    --hero-aura-b: rgba(120, 100, 255, 0.09);
+    --hero-line: rgba(0, 0, 0, 0.10);
+    --glass: rgba(255, 255, 255, 0.72);
+    --glass-border: rgba(255, 255, 255, 0.9);
+    --glass-shadow: 0 1px 2px rgb(0 0 0 / 4%), 0 10px 32px -16px rgb(0 0 0 / 10%);
+
+    position: relative;
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+    min-height: clamp(400px, 60vh, 580px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background:
+      radial-gradient(ellipse 80% 70% at 50% 42%, var(--hero-bg-1) 0%, var(--hero-bg-2) 100%);
+    isolation: isolate;
+  }
+  :global([data-theme="dark"]) .hero {
+    --hero-bg-1: #0d121d;
+    --hero-bg-2: #07080a;
+    --hero-fg: #f5f5f7;
+    --hero-muted: #98989f;
+    --hero-star: 234, 242, 255;
+    --hero-aura: rgba(10, 132, 255, 0.20);
+    --hero-aura-b: rgba(145, 100, 255, 0.13);
+    --hero-line: rgba(255, 255, 255, 0.14);
+    --glass: rgba(26, 29, 36, 0.66);
+    --glass-border: rgba(255, 255, 255, 0.12);
+    --glass-shadow: 0 1px 2px rgb(0 0 0 / 20%), 0 12px 36px -16px rgb(0 0 0 / 55%);
+  }
+
+  .hero-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .hero-aura {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(70px);
+    pointer-events: none;
+    z-index: 0;
+    will-change: transform;
+    animation: auraBreath 11s ease-in-out infinite;
+  }
+  .aura-a {
+    width: 46vw; height: 46vw;
+    max-width: 620px; max-height: 620px;
+    top: -16%; left: 12%;
+    background: radial-gradient(circle, var(--hero-aura) 0%, transparent 68%);
+  }
+  .aura-b {
+    width: 52vw; height: 52vw;
+    max-width: 700px; max-height: 700px;
+    bottom: -26%; right: 6%;
+    background: radial-gradient(circle, var(--hero-aura-b) 0%, transparent 70%);
+    animation-delay: -5s;
+  }
+
+  /* 胶片颗粒：固定顶层，极淡 */
+  .hero-grain {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0.028;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  :global([data-theme="dark"]) .hero-grain { opacity: 0.05; }
+
+  /* 底部柔和过渡 */
+  .hero::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 150px;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(to bottom, transparent, var(--color-bg));
+  }
+
+  .hero-inner {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    padding: 72px var(--space-4) 96px;
+  }
+
+  .hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    color: var(--hero-muted);
+    margin-bottom: 28px;
+  }
+  .eyebrow-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--color-accent);
+    box-shadow: 0 0 0 4px rgba(0, 113, 227, 0.14);
+    animation: dotPulse 3.2s ease-in-out infinite;
+  }
+
+  .hero-title {
+    margin: 0;
+    font-size: clamp(2.4rem, 6.2vw, 4.4rem);
+    line-height: 1.15;
+    font-weight: 650;
+    letter-spacing: -0.03em;
+    color: var(--hero-fg);
+    text-wrap: balance;
+  }
+  .title-line { display: block; }
+  .title-char {
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(26px);
+    filter: blur(6px);
+    animation: charRise 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    animation-delay: calc(160ms + var(--i) * 48ms);
+  }
+
+  .hero-sub {
+    margin: 26px auto 0;
+    max-width: 520px;
+    font-size: var(--text-base);
+    line-height: 1.8;
+    color: var(--hero-muted);
+  }
+  .hero-sub strong { color: var(--color-accent); font-weight: 600; }
+
+  .hero-scroll {
+    margin-top: 44px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: var(--text-xs);
+    letter-spacing: 0.12em;
+    color: var(--hero-muted);
+    opacity: 0.85;
+  }
+  .scroll-arrow {
+    display: inline-block;
+    animation: scrollBob 2.2s ease-in-out infinite;
+  }
+
+  .hero-anim {
+    opacity: 0;
+    transform: translateY(16px);
+    animation: fadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    animation-delay: var(--d, 0ms);
+  }
+
+  /* ── 文章区 ── */
+  .writing-section {
+    position: relative;
+    padding-top: var(--space-8);
+  }
+  .section-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-4);
+    flex-wrap: wrap;
+    margin-bottom: var(--space-6);
+  }
+  .section-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    color: var(--color-accent);
+    margin-bottom: 6px;
+  }
+  .section-head h2 {
+    margin: 0;
+    font-size: clamp(1.6rem, 3vw, 2.1rem);
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    color: var(--color-fg);
+  }
+  .section-head p {
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--color-fg-muted);
+  }
+
+  .filters {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: var(--space-8);
+  }
+  .filter-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 15px;
+    border-radius: var(--radius-full);
+    border: 1px solid var(--glass-border);
+    background: var(--glass);
+    backdrop-filter: blur(14px);
+    color: var(--color-fg-muted);
+    font-family: inherit;
+    font-size: var(--text-xs);
+    cursor: pointer;
+    transition: color 0.25s, transform 0.25s, box-shadow 0.25s, border-color 0.25s;
+  }
+  .filter-chip:hover {
+    color: var(--color-fg);
+    transform: translateY(-1px);
+  }
+  .filter-chip .count {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    opacity: 0.65;
+  }
+  /* 选中态：Apple Intelligence 光谱描边环 */
+  .filter-chip.active {
+    color: var(--color-accent);
+    border: 1px solid transparent;
+    background:
+      linear-gradient(var(--glass), var(--glass)) padding-box,
+      linear-gradient(120deg, #ff9f0a, #0071e3 50%, #af52de) border-box;
+    box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.09);
+    font-weight: 500;
+  }
+
+  .post-list {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .post-item {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .post-item.in {
+    opacity: 1;
+    transform: none;
+  }
+  .post-item[hidden] { display: none; }
+
+  .post-link {
+    position: relative;
+    display: block;
+    padding: 28px 32px 24px;
+    border-radius: 16px;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow);
+    backdrop-filter: blur(20px) saturate(150%);
+    overflow: hidden;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s;
+  }
+  /* 1px 渐变边缘光：上缘受光最亮 */
+  .post-link::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0) 46%, rgba(0, 113, 227, 0.22));
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+  :global([data-theme="dark"]) .post-link::before {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 46%, rgba(10, 132, 255, 0.34));
+  }
+  .post-link:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 2px 6px rgb(0 0 0 / 5%), 0 20px 48px -20px rgb(0 113 227 / 22%);
+  }
+  .post-glow {
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: linear-gradient(180deg, #ff9f0a, #0071e3 50%, #af52de);
+    opacity: 0;
+    transform: scaleY(0.2);
+    transform-origin: center;
+    transition: opacity 0.3s, transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .post-item:hover .post-glow {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+
+  .post-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .post-index {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--color-accent);
+    opacity: 0.75;
+    letter-spacing: 0.06em;
+  }
+  .post-tag {
+    font-size: var(--text-xs);
+    color: var(--color-accent);
+    background: rgba(0, 113, 227, 0.09);
+    border: 1px solid rgba(0, 113, 227, 0.16);
+    border-radius: var(--radius-full);
+    padding: 2px 10px;
+  }
+  :global([data-theme="dark"]) .post-tag {
+    background: rgba(10, 132, 255, 0.16);
+    border-color: rgba(10, 132, 255, 0.28);
+  }
+  .post-meta {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--color-fg-muted);
+  }
+  .meta-dot { margin: 0 6px; opacity: 0.5; }
+
+  .post-title {
+    margin: 0;
+    font-size: clamp(1.2rem, 2.3vw, 1.55rem);
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: -0.015em;
+    color: var(--color-fg);
+    transition: color 0.25s;
+  }
+  .post-item:hover .post-title { color: var(--color-accent); }
+
+  .post-excerpt {
+    margin: 10px 0 0;
+    font-size: var(--text-sm);
+    line-height: 1.75;
+    color: var(--color-fg-muted);
+  }
+  .post-foot {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    margin-top: 16px;
+    font-size: var(--text-xs);
+    color: var(--color-accent);
+    opacity: 0.75;
+    transition: opacity 0.25s;
+  }
+  .post-item:hover .post-foot { opacity: 1; }
+  .read-arrow {
+    display: inline-block;
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .post-item:hover .read-arrow { transform: translate(3px, -3px); }
+
+  .empty-hint {
+    text-align: center;
+    color: var(--color-fg-muted);
+    padding: var(--space-12) 0;
+  }
+
+  @keyframes charRise {
+    to { opacity: 1; transform: none; filter: blur(0); }
+  }
+  @keyframes fadeUp {
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes auraBreath {
+    0%, 100% { opacity: 0.72; transform: scale(1) translate3d(0, 0, 0); }
+    50% { opacity: 1; transform: scale(1.08) translate3d(0, -10px, 0); }
+  }
+  @keyframes dotPulse {
+    0%, 100% { box-shadow: 0 0 0 4px rgba(0, 113, 227, 0.14); }
+    50% { box-shadow: 0 0 0 7px rgba(0, 113, 227, 0.04); }
+  }
+  @keyframes scrollBob {
+    0%, 100% { transform: translateY(0); opacity: 0.55; }
+    50% { transform: translateY(5px); opacity: 1; }
+  }
+
+  @media (max-width: 600px) {
+    .hero-inner { padding: 56px var(--space-4) 80px; }
+    .post-link { padding: 22px 20px 20px; }
+    .post-meta { margin-left: 0; width: 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .title-char, .hero-anim { animation: none; opacity: 1; transform: none; filter: none; }
+    .post-item { opacity: 1; transform: none; transition: none; }
+    .hero-aura, .eyebrow-dot, .scroll-arrow { animation: none; }
+  }
+</style>
+
+<script>
+  /* ── 星空 Canvas：呼吸星点 + 三层指针视差 + 流星 ── */
+  const canvas = document.getElementById('starfield') as HTMLCanvasElement | null;
+  const ctx = canvas?.getContext('2d');
+  const hero = document.getElementById('hero');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  interface Star { x: number; y: number; r: number; base: number; phase: number; speed: number; depth: number }
+  interface Meteor { x: number; y: number; vx: number; vy: number; life: number; maxLife: number; len: number }
+
+  if (canvas && ctx && hero) {
+    let stars: Star[] = [];
+    let meteors: Meteor[] = [];
+    let w = 0, h = 0, dpr = 1;
+    let mx = 0, my = 0, tmx = 0, tmy = 0;
+    let nextMeteor = 2600;
+
+    const auraA = hero.querySelector('.aura-a') as HTMLElement | null;
+    const auraB = hero.querySelector('.aura-b') as HTMLElement | null;
+
+    function resize() {
+      const rect = hero!.getBoundingClientRect();
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = rect.width;
+      h = rect.height;
+      canvas!.width = Math.round(w * dpr);
+      canvas!.height = Math.round(h * dpr);
+      ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const count = Math.min(140, Math.max(60, Math.round((w * h) / 7000)));
+      const layers = [0.35, 0.7, 1.2];
+      stars = Array.from({ length: count }, (_, i) => {
+        const layer = i % 3;
+        return {
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: (layer === 0 ? 0.6 : layer === 1 ? 1.0 : 1.5) * (0.7 + Math.random() * 0.6),
+          base: layer === 0 ? 0.22 : layer === 1 ? 0.36 : 0.58,
+          phase: Math.random() * Math.PI * 2,
+          speed: 0.4 + Math.random() * 0.8,
+          depth: layers[layer],
+        };
+      });
+    }
+
+    function isDark() {
+      return document.documentElement.getAttribute('data-theme') === 'dark';
+    }
+
+    function spawnMeteor() {
+      meteors.push({
+        x: w * (0.35 + Math.random() * 0.65),
+        y: -20,
+        vx: -(2.6 + Math.random() * 1.6),
+        vy: 1.8 + Math.random() * 1.1,
+        life: 0,
+        maxLife: 46 + Math.random() * 24,
+        len: 90 + Math.random() * 80,
+      });
+    }
+
+    function frame(now: number) {
+      ctx!.clearRect(0, 0, w, h);
+      if (!reduced) {
+        mx += (tmx - mx) * 0.035;
+        my += (tmy - my) * 0.035;
+        if (auraA) auraA.style.translate = `${mx * -22}px ${my * -14}px`;
+        if (auraB) auraB.style.translate = `${mx * 16}px ${my * 12}px`;
+      }
+      const rgb = getComputedStyle(hero!).getPropertyValue('--hero-star').trim() || '234, 242, 255';
+      const t = now * 0.001;
+
+      for (const s of stars) {
+        const breath = reduced ? 1 : 0.68 + 0.32 * Math.sin(t * s.speed + s.phase);
+        const px = s.x + mx * s.depth * 14;
+        const py = s.y + my * s.depth * 10;
+        ctx!.beginPath();
+        ctx!.arc(px, py, s.r, 0, Math.PI * 2);
+        ctx!.fillStyle = `rgba(${rgb}, ${(s.base * breath).toFixed(3)})`;
+        ctx!.fill();
+      }
+
+      if (!reduced) {
+        nextMeteor -= 16;
+        if (nextMeteor <= 0) {
+          spawnMeteor();
+          nextMeteor = 4200 + Math.random() * 6500;
+        }
+        meteors = meteors.filter((m) => m.life < m.maxLife);
+        for (const m of meteors) {
+          m.x += m.vx;
+          m.y += m.vy;
+          m.life++;
+          const alpha = Math.sin((m.life / m.maxLife) * Math.PI) * (isDark() ? 0.75 : 0.45);
+          const norm = Math.hypot(m.vx, m.vy);
+          const tx = m.x - (m.vx / norm) * m.len;
+          const ty = m.y - (m.vy / norm) * m.len;
+          const grad = ctx!.createLinearGradient(m.x, m.y, tx, ty);
+          grad.addColorStop(0, `rgba(${rgb}, ${alpha.toFixed(3)})`);
+          grad.addColorStop(1, `rgba(${rgb}, 0)`);
+          ctx!.beginPath();
+          ctx!.moveTo(m.x, m.y);
+          ctx!.lineTo(tx, ty);
+          ctx!.strokeStyle = grad;
+          ctx!.lineWidth = 1.4;
+          ctx!.stroke();
+        }
+      }
+      if (!reduced) requestAnimationFrame(frame);
+    }
+
+    resize();
+    window.addEventListener('resize', resize, { passive: true });
+    window.addEventListener('pointermove', (e) => {
+      if (reduced) return;
+      tmx = (e.clientX / window.innerWidth - 0.5) * 2;
+      tmy = (e.clientY / window.innerHeight - 0.5) * 2;
+    }, { passive: true });
+    requestAnimationFrame(frame);
+  }
+
+  /* ── 标签筛选 + 入场动画 ── */
+  const chips = document.querySelectorAll<HTMLElement>('.filter-chip');
+  const items = document.querySelectorAll<HTMLElement>('.post-item');
+  const emptyHint = document.getElementById('empty-hint')!;
+
+  function reveal(visible: HTMLElement[]) {
+    visible.forEach((item, i) => {
+      item.style.transitionDelay = `${Math.min(i, 8) * 60}ms`;
+      requestAnimationFrame(() => item.classList.add('in'));
+    });
+  }
+
+  if ('IntersectionObserver' in window && !reduced) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          const el = entry.target as HTMLElement;
+          const siblings = [...el.parentElement!.querySelectorAll<HTMLElement>('.post-item:not([hidden])')];
+          el.style.transitionDelay = `${Math.min(siblings.indexOf(el), 8) * 60}ms`;
+          el.classList.add('in');
+          io.unobserve(el);
+        }
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -20px 0px' });
+    items.forEach((item) => io.observe(item));
+  } else {
+    items.forEach((item) => item.classList.add('in'));
+  }
+
+  chips.forEach((chip) => {
+    chip.addEventListener('click', () => {
+      chips.forEach((c) => c.classList.remove('active'));
+      chip.classList.add('active');
+      const f = chip.getAttribute('data-filter');
+      const visible: HTMLElement[] = [];
+      items.forEach((item) => {
+        const show = !f || f === 'all' || item.getAttribute('data-tag') === f;
+        item.hidden = !show;
+        if (show) visible.push(item);
+      });
+      emptyHint.hidden = visible.length > 0;
+      reveal(visible);
+    });
+  });
+</script>
