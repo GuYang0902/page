@@ -1,0 +1,96 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const stack = [
+  { name: '主站 / 工具站', detail: 'Astro 静态构建，全部本地运行，不上传数据' },
+  { name: '博客', detail: '独立子域名 blog.guyang.site，长滚动首页收纳文章、作品与相册' },
+  { name: '短链服务', detail: '.NET Minimal API + SQLite，四层架构，systemd 守护' },
+  { name: '部署', detail: '阿里云 ECS + nginx 双域名分发 + 云安全组' },
+];
+---
+
+<BaseLayout title="关于" active="about" description="关于我与这个站点">
+  <div class="page-head">
+    <h1>关于</h1>
+    <p>我是谁，这个站点是怎么构成的。</p>
+  </div>
+
+  <section class="about-block">
+    <div class="eyebrow">WHO</div>
+    <h2>我是谁</h2>
+    <p>
+      一个喜欢把事情做完整的人。白天写代码、做工具，晚上把想明白的事写成文章。
+      相信「知行合一」：做过的才算学会，写下来的才算想清。
+    </p>
+  </section>
+
+  <section class="about-block">
+    <div class="eyebrow">SITE</div>
+    <h2>站点构成</h2>
+    <div class="stack-list">
+      {stack.map((s) => (
+        <div class="stack-item">
+          <span class="stack-name">{s.name}</span>
+          <span class="stack-detail">{s.detail}</span>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="about-block">
+    <div class="eyebrow">ELSEWHERE</div>
+    <h2>别的地方</h2>
+    <p class="links">
+      <a href="http://blog.guyang.site">博客 ↗</a>
+      <a href="https://github.com/GuYang0902" target="_blank" rel="noopener">GitHub ↗</a>
+    </p>
+  </section>
+</BaseLayout>
+
+<style>
+  .about-block { margin-bottom: var(--space-12); }
+  .about-block h2 {
+    font-size: var(--text-lg);
+    margin: 0 0 var(--space-3);
+    letter-spacing: -0.015em;
+  }
+  .about-block p {
+    color: var(--color-fg-muted);
+    line-height: 1.8;
+    max-width: 640px;
+    margin: 0;
+  }
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    color: var(--color-accent);
+    margin-bottom: var(--space-2);
+  }
+  .stack-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+  .stack-item {
+    display: flex;
+    gap: var(--space-4);
+    align-items: baseline;
+    padding: var(--space-3) var(--space-4);
+    background: var(--color-bg-elev);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+  }
+  .stack-name {
+    font-weight: 600;
+    font-size: var(--text-sm);
+    color: var(--color-fg);
+    white-space: nowrap;
+    min-width: 110px;
+  }
+  .stack-detail {
+    color: var(--color-fg-muted);
+    font-size: var(--text-sm);
+  }
+  .links { display: flex; gap: var(--space-4); }
+</style>

@@ -1,0 +1,116 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { tools, categories } from '../../tools/registry';
+---
+
+<BaseLayout title="工具" active="tools" description="在线工具集合">
+  <div class="page-head">
+    <h1>工具</h1>
+    <p>{tools.length} 个工具，全部本地运行，不上传数据</p>
+  </div>
+
+  <div class="tool-controls" style="margin-bottom: var(--space-6); display: flex; gap: var(--space-4); flex-wrap: wrap; align-items: center;">
+    <input
+      id="tool-search"
+      type="text"
+      placeholder="搜索工具名称或功能…"
+      style="flex: 1; min-width: 220px; background: var(--color-bg-elev); color: var(--color-fg); border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: var(--space-3); font-family: inherit; font-size: var(--text-sm);"
+    />
+    <label style="display: flex; align-items: center; gap: 6px; font-size: var(--text-sm); color: var(--color-fg-muted); cursor: pointer; white-space: nowrap;">
+      <input type="checkbox" id="fav-only" style="width: auto;" /> 只看收藏
+    </label>
+  </div>
+
+  <div class="filters" style="display: flex; gap: var(--space-2); margin-bottom: var(--space-6); flex-wrap: wrap;">
+    <span class="tag active" data-cat="all">全部</span>
+    {categories.map((cat) => <span class="tag" data-cat={cat}>{cat}</span>)}
+  </div>
+
+  <div class="tool-grid" id="tool-grid">
+    {tools.map((tool) => (
+      <div class="tool-card-wrap" data-name={tool.name.toLowerCase()} data-desc={tool.desc.toLowerCase()} data-cat={tool.category} data-id={tool.id}>
+        <a href={tool.href} class="tool-card" style="display: block;">
+          <div class="tool-icon">{tool.icon}</div>
+          <div class="tool-name">{tool.name}</div>
+          <div class="tool-desc">{tool.desc}</div>
+        </a>
+        <button class="fav-btn" type="button" data-fav={tool.id} aria-label="收藏" style="position: absolute; top: 12px; right: 12px; background: none; border: none; cursor: pointer; font-size: 18px; color: var(--color-fg-muted); line-height: 1;">☆</button>
+      </div>
+    ))}
+  </div>
+  <p id="empty-hint" style="display: none; color: var(--color-fg-muted); text-align: center; padding: var(--space-12) 0;">没有符合条件的工具</p>
+</BaseLayout>
+
+<style>
+  .tool-card-wrap { position: relative; display: flex; flex-direction: column; }
+  .tool-card-wrap .tool-card { flex: 1 1 auto; }
+  .fav-btn:hover { color: var(--color-accent) !important; }
+  .fav-btn.faved { color: #f5a623 !important; }
+</style>
+
+<script>
+  const search = document.getElementById('tool-search') as HTMLInputElement;
+  const favOnly = document.getElementById('fav-only') as HTMLInputElement;
+  const chips = document.querySelectorAll('.tag[data-cat]');
+  const cards = document.querySelectorAll<HTMLElement>('.tool-card-wrap');
+  const emptyHint = document.getElementById('empty-hint')!;
+  let activeCat = 'all';
+
+  // 收藏状态：localStorage 持久化
+  const STORAGE_KEY = 'mysite-fav-tools';
+  let favorites: Set<string>;
+  try { favorites = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]')); }
+  catch { favorites = new Set(); }
+
+  function saveFavorites() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify([...favorites])); } catch {}
+  }
+
+  function renderFavButtons() {
+    document.querySelectorAll<HTMLElement>('.fav-btn').forEach((btn) => {
+      const id = btn.dataset.fav!;
+      btn.textContent = favorites.has(id) ? '★' : '☆';
+      btn.classList.toggle('faved', favorites.has(id));
+    });
+  }
+
+  document.querySelectorAll<HTMLElement>('.fav-btn').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      const id = btn.dataset.fav!;
+      if (favorites.has(id)) favorites.delete(id);
+      else favorites.add(id);
+      saveFavorites();
+      renderFavButtons();
+      apply();
+    });
+  });
+
+  function apply() {
+    const q = search.value.trim().toLowerCase();
+    let visible = 0;
+    cards.forEach((card) => {
+      const matchQ = !q || card.dataset.name!.includes(q) || card.dataset.desc!.includes(q);
+      const matchCat = activeCat === 'all' || card.dataset.cat === activeCat;
+      const matchFav = !favOnly.checked || favorites.has(card.dataset.id!);
+      const show = matchQ && matchCat && matchFav;
+      card.style.display = show ? '' : 'none';
+      if (show) visible++;
+    });
+    emptyHint.style.display = visible === 0 ? 'block' : 'none';
+  }
+
+  search.addEventListener('input', apply);
+  favOnly.addEventListener('change', apply);
+  chips.forEach((chip) => {
+    chip.addEventListener('click', () => {
+      chips.forEach((c) => c.classList.remove('active'));
+      chip.classList.add('active');
+      activeCat = chip.getAttribute('data-cat') || 'all';
+      apply();
+    });
+  });
+
+  renderFavButtons();
+  apply();
+</script>

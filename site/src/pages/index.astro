@@ -1,0 +1,168 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { tools } from '../tools/registry';
+
+const BLOG_URL = 'http://blog.guyang.site';
+
+// 板块入口：首页宫格的唯一数据源，新增板块在这里加一条
+const sections = [
+  { href: BLOG_URL, eyebrow: 'Writing', title: '博客', desc: '文章、作品与相册，都在博客站。', icon: '✍', external: true },
+  { href: '/tools', eyebrow: 'Tools', title: '工具', desc: '十几个常用的在线小工具，全部本地运行。', icon: '⚒' },
+  { href: '/about', eyebrow: 'About', title: '关于', desc: '我是谁，这个站点是怎么构成的。', icon: '○' },
+];
+---
+
+<BaseLayout title="首页" active="home" description="个人主页、在线工具与独立博客">
+  <section class="hero">
+    <h1>你好，这是我的站点</h1>
+    <p>
+      放几个常用的工具，写点想明白的事。
+      全静态、无追踪、打开即用。
+    </p>
+    <div class="hero-actions">
+      <a href={BLOG_URL} class="btn btn-primary" target="_self">去博客看看 ↗</a>
+      <a href="/tools" class="btn">用工具 →</a>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">SECTIONS</div>
+        <h2>这个站点的几个角落</h2>
+      </div>
+    </div>
+    <div class="section-grid">
+      {sections.map((s) => (
+        <a href={s.href} class="section-card" {...(s.external ? { target: '_blank', rel: 'noopener' } : {})}>
+          <span class="card-icon" aria-hidden="true">{s.icon}</span>
+          <span class="card-eyebrow">{s.eyebrow}</span>
+          <span class="card-title">{s.title}{s.external ? ' ↗' : ''}</span>
+          <span class="card-desc">{s.desc}</span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">POPULAR</div>
+        <h2>常用工具</h2>
+      </div>
+      <a href="/tools" class="more-link">全部工具 →</a>
+    </div>
+    <div class="tool-grid">
+      {tools.slice(0, 3).map((tool) => (
+        <a href={tool.href} class="tool-card">
+          <div class="tool-icon">{tool.icon}</div>
+          <div class="tool-name">{tool.name}</div>
+          <div class="tool-desc">{tool.desc}</div>
+        </a>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero {
+    padding: var(--space-12) 0 var(--space-8);
+  }
+  .hero h1 {
+    font-size: clamp(1.8rem, 4vw, 2.4rem);
+    margin: 0 0 var(--space-3);
+    letter-spacing: -0.02em;
+  }
+  .hero p {
+    color: var(--color-fg-muted);
+    max-width: 620px;
+    font-size: var(--text-lg);
+    line-height: 1.7;
+    margin: 0 0 var(--space-6);
+  }
+  .hero-actions {
+    display: flex;
+    gap: var(--space-4);
+    flex-wrap: wrap;
+  }
+  .btn {
+    display: inline-block;
+    padding: 10px 22px;
+    border-radius: var(--radius-full);
+    border: 1px solid var(--color-border);
+    color: var(--color-fg);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    transition: transform var(--motion-fast), border-color var(--motion-fast);
+  }
+  .btn:hover { transform: translateY(-1px); border-color: var(--color-accent); }
+  .btn-primary {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: #fff;
+  }
+
+  .section { margin-bottom: var(--space-12); }
+  .section-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-4);
+    flex-wrap: wrap;
+    margin-bottom: var(--space-6);
+  }
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    color: var(--color-accent);
+    margin-bottom: 4px;
+  }
+  .section-head h2 {
+    margin: 0;
+    font-size: var(--text-lg);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+  .more-link { font-size: var(--text-sm); }
+
+  .section-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: var(--space-4);
+  }
+  .section-card {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: var(--space-6);
+    background: var(--color-bg-elev);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-card);
+    transition: transform var(--motion-fast), border-color var(--motion-fast);
+  }
+  .section-card:hover { transform: translateY(-2px); border-color: var(--color-accent); }
+  .card-icon {
+    font-size: 18px;
+    color: var(--color-accent);
+    margin-bottom: var(--space-2);
+  }
+  .card-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--color-fg-muted);
+    text-transform: uppercase;
+  }
+  .card-title {
+    font-size: var(--text-base);
+    font-weight: 600;
+    color: var(--color-fg);
+  }
+  .card-desc {
+    font-size: var(--text-sm);
+    color: var(--color-fg-muted);
+    line-height: 1.6;
+  }
+</style>

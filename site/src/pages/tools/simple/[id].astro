@@ -1,0 +1,60 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { SIMPLE_TOOLS } from '../../../tools/simple';
+
+export function getStaticPaths() {
+  return SIMPLE_TOOLS.map((tool) => ({ params: { id: tool.id }, props: { tool } }));
+}
+
+const { tool } = Astro.props;
+---
+
+<BaseLayout title={tool.name} description={tool.desc} active="tools">
+  <div class="page-head">
+    <a href="/tools" class="back-link">← 返回工具</a>
+    <h1>{tool.name}</h1>
+    <p>{tool.desc}</p>
+  </div>
+
+  <div class="tool-workspace card" data-tool-id={tool.id}>
+    {tool.inputs.map((input) => (
+      <div style="margin-bottom: var(--space-4);">
+        <label for={`f-${input.key}`}>{input.label}</label>
+        {input.type === 'textarea' ? (
+          <textarea id={`f-${input.key}`} data-key={input.key} rows="6" placeholder={input.placeholder}></textarea>
+        ) : (
+          <input id={`f-${input.key}`} data-key={input.key} type={input.type} placeholder={input.placeholder} value={input.defaultValue ?? ''} />
+        )}
+      </div>
+    ))}
+    <div style="display: flex; gap: var(--space-2); flex-wrap: wrap; margin: var(--space-4) 0;">
+      {tool.actions.map((action) => (
+        <button type="button" data-action={action.key}>{action.label}</button>
+      ))}
+    </div>
+    <label>结果</label>
+    <div class="result" id="simple-output">等待操作…</div>
+  </div>
+</BaseLayout>
+
+<script>
+  import { getSimpleTool } from '../../../tools/simple';
+
+  const workspace = document.querySelector<HTMLElement>('.tool-workspace[data-tool-id]');
+  if (workspace) {
+    const tool = getSimpleTool(workspace.dataset.toolId!);
+    const output = document.getElementById('simple-output')!;
+    if (tool) {
+      workspace.querySelectorAll<HTMLElement>('button[data-action]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const values: Record<string, string> = {};
+          workspace.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[data-key]').forEach((el) => {
+            values[el.dataset.key!] = el.value;
+          });
+          try { output.textContent = tool.run(values, btn.dataset.action!); }
+          catch (e) { output.textContent = `✗ ${(e as Error).message}`; }
+        });
+      });
+    }
+  }
+</script>

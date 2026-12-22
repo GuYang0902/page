@@ -1,0 +1,362 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getTool } from '../../tools/registry';
+const tool = getTool('exact-time')!;
+---
+
+<BaseLayout title={tool.name} description={tool.desc} active="tools">
+  <div class="page-head">
+    <a href="/tools" class="back-link">← 返回工具</a>
+    <h1>{tool.name}</h1>
+    <p>{tool.desc}</p>
+  </div>
+
+  <div class="clock-wrap">
+    <div class="clock-hero card" id="clock-hero">
+      <div class="clock-location" id="loc-line">正在定位…</div>
+      <div class="clock-main" id="clock-main" aria-live="off">
+        <span id="clock-hh">--</span><span class="colon">:</span><span id="clock-mm">--</span><span class="colon">:</span><span id="clock-ss" class="sec">--</span><span class="clock-ms" id="clock-ms">.000</span>
+      </div>
+      <div class="clock-date" id="clock-date">—</div>
+      <div class="clock-term" id="clock-term"></div>
+
+      <div class="sun-row" id="sun-row">
+        <div class="sun-item"><span class="sun-label">日出</span><span class="sun-value" id="sunrise">--:--</span></div>
+        <div class="sun-item"><span class="sun-label">日落</span><span class="sun-value" id="sunset">--:--</span></div>
+        <div class="sun-item"><span class="sun-label">日照</span><span class="sun-value" id="daylight">--</span></div>
+      </div>
+
+      <div class="clock-controls">
+        <label for="city-select">城市</label>
+        <select id="city-select"></select>
+        <button id="btn-browser-fs" type="button" title="整页全屏，效果等同浏览器 F11">浏览器全屏</button>
+        <button id="btn-clock-fs" type="button" title="隐藏其余内容，只留大时钟">时钟全屏</button>
+        <a class="config-link" href="/tools/exact-time/settings" title="颜色、动效、大小布局、毫秒">⚙ 配置</a>
+      </div>
+    </div>
+
+    <div class="world-card card" id="world-card">
+      <div class="world-title">世界时钟</div>
+      <div class="world-grid" id="world-grid"></div>
+    </div>
+
+    <p class="clock-note">时间取自你的设备时钟，按所选城市时区显示；日出日落按城市经纬度实时计算（SunCalc 算法）。</p>
+  </div>
+</BaseLayout>
+
+<style>
+  .clock-wrap { margin-top: var(--space-6); }
+  .clock-hero {
+    text-align: var(--et-align, center);
+    padding: var(--space-12) var(--space-6);
+    background: var(--et-bg, var(--color-bg-elev));
+    transition: background var(--motion-fast);
+    overflow: hidden;
+  }
+  .clock-location {
+    font-size: var(--text-sm);
+    color: var(--color-fg-muted);
+    letter-spacing: 0.04em;
+  }
+  .clock-main {
+    font-family: var(--font-mono);
+    font-size: min(var(--et-main-size, 8rem), 13vw);
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: var(--et-spacing, -0.02em);
+    margin: var(--space-4) 0 var(--space-2);
+    font-variant-numeric: tabular-nums;
+    color: var(--et-text, var(--color-fg));
+    white-space: nowrap;
+  }
+  .colon { opacity: 0.55; }
+  .clock-ms {
+    font-size: 0.28em;
+    color: var(--et-accent, var(--color-accent));
+    vertical-align: baseline;
+    margin-left: 0.1em;
+  }
+  .clock-date { font-size: var(--text-lg); color: var(--et-text, var(--color-fg)); }
+  .clock-term {
+    font-size: var(--text-sm);
+    color: var(--et-accent, var(--color-accent));
+    margin-top: var(--space-2);
+    min-height: 1.6em;
+  }
+  .sun-row {
+    display: flex;
+    justify-content: var(--et-justify, center);
+    gap: var(--space-12);
+    flex-wrap: wrap;
+    margin-top: var(--space-8);
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--color-border);
+  }
+  .sun-item { display: flex; flex-direction: column; gap: 2px; }
+  .sun-label { font-size: var(--text-xs); color: var(--color-fg-muted); }
+  .sun-value { font-family: var(--font-mono); font-size: var(--text-lg); }
+  .clock-controls {
+    margin-top: var(--space-8);
+    display: flex;
+    align-items: center;
+    justify-content: var(--et-justify, center);
+    gap: var(--space-3);
+    flex-wrap: wrap;
+  }
+  .clock-controls label { font-size: var(--text-sm); color: var(--color-fg-muted); }
+  .clock-controls select,
+  .clock-controls button,
+  .config-link {
+    background: var(--color-bg-elev);
+    color: var(--color-fg-muted);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    padding: 8px 12px;
+    font-size: var(--text-sm);
+    font-family: inherit;
+    cursor: pointer;
+    text-decoration: none;
+    transition: border-color var(--motion-fast), color var(--motion-fast);
+  }
+  .clock-controls select { color: var(--color-fg); }
+  .clock-controls button:hover,
+  .config-link:hover { color: var(--color-accent); border-color: var(--color-accent); }
+  .config-link { color: var(--color-accent); border-color: var(--color-accent); }
+
+  /* 秒位切换动效：只作用于秒，不影响整体时间，避免整屏闪烁 */
+  :global(.sec.tick-fade) { animation: et-fade 0.4s ease-out; }
+  :global(.sec.tick-flip) { animation: et-flip 0.35s ease-out; }
+  :global(.sec.tick-blur) { animation: et-blur 0.35s ease-out; }
+  @keyframes et-fade { from { opacity: 0.35; } to { opacity: 1; } }
+  @keyframes et-flip {
+    from { transform: rotateX(-60deg); opacity: 0.5; }
+    to { transform: rotateX(0); opacity: 1; }
+  }
+  @keyframes et-blur {
+    from { filter: blur(4px); opacity: 0.6; }
+    to { filter: blur(0); opacity: 1; }
+  }
+
+  /* 时钟沉浸全屏 */
+  :global(.clock-hero:fullscreen) {
+    width: 100vw;
+    height: 100vh;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    display: flex;
+    flex-direction: column;
+    align-items: var(--et-align, center);
+    justify-content: center;
+    gap: var(--space-4);
+  }
+  :global(.clock-hero:fullscreen .clock-main) {
+    font-size: min(calc(var(--et-main-size, 8rem) * 1.6), 18vw);
+  }
+  :global(body:fullscreen .page-head),
+  :global(body:fullscreen .world-card),
+  :global(body:fullscreen .clock-note) { display: none; }
+  :global(body:fullscreen .clock-hero) { border: none; box-shadow: none; }
+
+  .world-card { margin-top: var(--space-6); }
+  .world-title { font-size: var(--text-sm); color: var(--color-fg-muted); margin-bottom: var(--space-4); }
+  .world-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--space-4); }
+  .world-cell {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    padding: var(--space-3);
+    cursor: pointer;
+    transition: border-color var(--motion-fast);
+  }
+  .world-cell:hover { border-color: var(--color-accent); }
+  .world-cell.active { border-color: var(--color-accent); }
+  .world-name { font-size: var(--text-xs); color: var(--color-fg-muted); }
+  .world-time { font-family: var(--font-mono); font-size: var(--text-lg); font-variant-numeric: tabular-nums; }
+  .clock-note {
+    font-size: var(--text-xs); color: var(--color-fg-muted);
+    text-align: center; margin-top: var(--space-6); line-height: 1.6;
+  }
+</style>
+
+<script>
+  import {
+    CITIES, getZonedParts, formatDateLine, nearestTerm, tzOffsetLabel,
+    sunTimes, formatDuration, formatHm, type City,
+  } from '../../tools/exact-time/logic';
+  import { loadConfig, type ClockConfig, type AnimationStyle } from '../../tools/exact-time/config';
+
+  const WORLD_IDS = ['beijing', 'tokyo', 'london', 'newyork', 'paris', 'sydney'];
+
+  const locLine = document.getElementById('loc-line')!;
+  const hhEl = document.getElementById('clock-hh')!;
+  const mmEl = document.getElementById('clock-mm')!;
+  const ssEl = document.getElementById('clock-ss')!;
+  const ms = document.getElementById('clock-ms')!;
+  const dateLine = document.getElementById('clock-date')!;
+  const termLine = document.getElementById('clock-term')!;
+  const sunriseEl = document.getElementById('sunrise')!;
+  const sunsetEl = document.getElementById('sunset')!;
+  const daylightEl = document.getElementById('daylight')!;
+  const citySelect = document.getElementById('city-select') as HTMLSelectElement;
+  const worldGrid = document.getElementById('world-grid')!;
+  const worldCard = document.getElementById('world-card')!;
+  const sunRow = document.getElementById('sun-row')!;
+  const clockHero = document.querySelector('.clock-hero') as HTMLElement;
+  const btnBrowserFs = document.getElementById('btn-browser-fs') as HTMLButtonElement;
+  const btnClockFs = document.getElementById('btn-clock-fs') as HTMLButtonElement;
+
+  let cfg: ClockConfig = loadConfig();
+
+  // 把配置应用到 DOM；空颜色用 removeProperty 让 CSS 正确回退到主题色
+  function applyVar(name: string, value: string) {
+    if (value) clockHero.style.setProperty(name, value);
+    else clockHero.style.removeProperty(name);
+  }
+  function applyConfig() {
+    applyVar('--et-text', cfg.textColor);
+    applyVar('--et-accent', cfg.accentColor);
+    applyVar('--et-bg', cfg.bgColor);
+    clockHero.style.setProperty('--et-main-size', `${cfg.fontSize}rem`);
+    clockHero.style.setProperty('--et-align', cfg.align);
+    clockHero.style.setProperty('--et-spacing', `${cfg.letterSpacing}em`);
+    clockHero.style.setProperty('--et-justify', cfg.align === 'left' ? 'flex-start' : cfg.align === 'right' ? 'flex-end' : 'center');
+    ms.style.display = cfg.showMs ? '' : 'none';
+    sunRow.style.display = cfg.showSun ? '' : 'none';
+    worldCard.style.display = cfg.showWorld ? '' : 'none';
+  }
+
+  for (const c of CITIES) {
+    const opt = document.createElement('option');
+    opt.value = c.id;
+    opt.textContent = `${c.name} · ${c.nameEn}`;
+    citySelect.appendChild(opt);
+  }
+
+  function guessCity(): City {
+    try {
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      const hit = CITIES.find((c) => c.tz === tz);
+      if (hit) return hit;
+    } catch {}
+    return CITIES[0];
+  }
+  let current: City = guessCity();
+
+  function buildWorld() {
+    worldGrid.innerHTML = '';
+    for (const id of WORLD_IDS) {
+      const c = CITIES.find((x) => x.id === id)!;
+      const cell = document.createElement('div');
+      cell.className = 'world-cell';
+      cell.dataset.id = c.id;
+      cell.innerHTML = `<div class="world-name">${c.name} · ${c.nameEn}</div><div class="world-time" data-time>--:--:--</div>`;
+      cell.addEventListener('click', () => {
+        citySelect.value = c.id;
+        current = c;
+        renderAll();
+      });
+      worldGrid.appendChild(cell);
+    }
+  }
+
+  function pad(n: number, len = 2) { return String(n).padStart(len, '0'); }
+
+  let lastSecond = '';
+  const animClass: Record<AnimationStyle, string> = { none: '', fade: 'tick-fade', flip: 'tick-flip', blur: 'tick-blur' };
+
+  // 用 requestAnimationFrame 驱动，仅当秒真正变化时才更新，避免定时器与秒边界不同步造成抖动
+  let lastMsTick = 0;
+  function frame(nowMs: number) {
+    const now = new Date();
+    const z = getZonedParts(now, current.tz);
+
+    if (z.second !== lastSecond) {
+      lastSecond = z.second;
+      hhEl.textContent = z.hour;
+      mmEl.textContent = z.minute;
+      ssEl.textContent = z.second;
+      // 重播秒位动效
+      ssEl.classList.remove('tick-fade', 'tick-flip', 'tick-blur');
+      const cls = animClass[cfg.animation];
+      if (cls) {
+        void ssEl.offsetWidth;
+        ssEl.classList.add(cls);
+      }
+      dateLine.textContent = formatDateLine(z);
+    }
+    if (cfg.showMs && nowMs - lastMsTick >= 33) {
+      lastMsTick = nowMs;
+      ms.textContent = `.${pad(now.getMilliseconds(), 3)}`;
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function updateWorld(now: Date) {
+    if (!cfg.showWorld) return;
+    worldGrid.querySelectorAll('.world-cell').forEach((cell) => {
+      const c = CITIES.find((x) => x.id === (cell as HTMLElement).dataset.id)!;
+      const wz = getZonedParts(now, c.tz);
+      (cell.querySelector('[data-time]') as HTMLElement).textContent = `${wz.hour}:${wz.minute}:${wz.second}`;
+    });
+  }
+  setInterval(() => updateWorld(new Date()), 1000);
+
+  function renderAll() {
+    const now = new Date();
+    locLine.textContent = `${current.name}, ${current.country} · ${current.tz} · ${tzOffsetLabel(now, current.tz)}`;
+    const z = getZonedParts(now, current.tz);
+    const term = nearestTerm(z.month, z.day);
+    termLine.textContent = term ? `${term.zh} · ${term.en}` : '';
+
+    if (cfg.showSun) {
+      const sun = sunTimes(now, current.lat, current.lon);
+      if (sun.polar) {
+        sunriseEl.textContent = '—'; sunsetEl.textContent = '—'; daylightEl.textContent = '极昼/极夜';
+      } else {
+        sunriseEl.textContent = formatHm(sun.sunrise!, current.tz);
+        sunsetEl.textContent = formatHm(sun.sunset!, current.tz);
+        daylightEl.textContent = formatDuration(sun.daylightMinutes);
+      }
+    }
+    worldGrid.querySelectorAll('.world-cell').forEach((cell) => {
+      cell.classList.toggle('active', (cell as HTMLElement).dataset.id === current.id);
+    });
+    updateWorld(now);
+  }
+
+  citySelect.value = current.id;
+  citySelect.addEventListener('change', () => {
+    current = CITIES.find((c) => c.id === citySelect.value) ?? CITIES[0];
+    renderAll();
+  });
+
+  // 全屏
+  function isFull(el: Element) { return document.fullscreenElement === el; }
+  async function toggleFullscreen(el: HTMLElement) {
+    try {
+      if (isFull(el)) await document.exitFullscreen();
+      else await el.requestFullscreen();
+    } catch {}
+  }
+  btnBrowserFs.addEventListener('click', () => toggleFullscreen(document.body));
+  btnClockFs.addEventListener('click', () => toggleFullscreen(clockHero));
+  document.addEventListener('fullscreenchange', () => {
+    const target = document.fullscreenElement;
+    btnBrowserFs.textContent = target === document.body ? '退出全屏' : '浏览器全屏';
+    btnClockFs.textContent = target === clockHero ? '退出全屏' : '时钟全屏';
+  });
+
+  // 配置页保存后本页同步
+  window.addEventListener('storage', (e) => {
+    if (e.key === 'exact-time-config') {
+      cfg = loadConfig();
+      applyConfig();
+      renderAll();
+    }
+  });
+
+  applyConfig();
+  buildWorld();
+  renderAll();
+  requestAnimationFrame(frame);
+</script>

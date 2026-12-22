@@ -1,0 +1,16 @@
+[Unit]
+Description=MySite ASP.NET Core API
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/var/www/mysite-api
+ExecStart=/usr/bin/dotnet /var/www/mysite-api/MySite.Web.dll
+Restart=on-failure
+RestartSec=5
+Environment=ASPNETCORE_URLS=http://127.0.0.1:5055
+Environment=DOTNET_CLI_TELEMETRY_OPTOUT=1
+Environment=Database__Path=/var/www/mysite-api/data/mysite.db
+
+[Install]
+WantedBy=multi-user.target

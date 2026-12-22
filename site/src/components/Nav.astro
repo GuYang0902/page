@@ -1,0 +1,43 @@
+---
+interface Props {
+  active?: 'home' | 'tools' | 'about';
+}
+const { active } = Astro.props;
+
+// 主站导航：首页 / 工具 / 关于 + 博客、每日速览子域名入口 + 主题切换
+const BLOG_URL = 'http://blog.guyang.site';
+const NEWS_URL = 'http://news.guyang.site';
+const links = [
+  { href: '/', key: 'home', label: '首页' },
+  { href: '/tools', key: 'tools', label: '工具' },
+  { href: '/about', key: 'about', label: '关于' },
+] as const;
+---
+
+<header class="site-header">
+  <div class="container">
+    <a href="/" class="brand">我的站点</a>
+    <nav class="nav-links">
+      {links.map((l) => (
+        <a href={l.href} aria-current={active === l.key ? 'page' : undefined}>{l.label}</a>
+      ))}
+      <a href={BLOG_URL} class="ext-link">博客 ↗</a>
+      <a href={NEWS_URL} class="ext-link">每日速览 ↗</a>
+      <button class="theme-toggle" type="button" aria-label="切换主题">主题</button>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .ext-link {
+    color: var(--color-accent);
+    font-weight: 500;
+    border: 1px solid rgba(0, 113, 227, 0.32);
+    border-radius: var(--radius-full);
+    padding: 3px 12px;
+    transition: background var(--motion-fast);
+  }
+  .ext-link:hover {
+    background: rgba(0, 113, 227, 0.08);
+  }
+</style>

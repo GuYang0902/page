@@ -1,0 +1,57 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getTool } from '../../tools/registry';
+const tool = getTool('timestamp')!;
+---
+
+<BaseLayout title={tool.name} description={tool.desc} active="tools">
+  <div class="page-head">
+    <a href="/tools" class="back-link">← 返回工具</a>
+    <h1>{tool.name}</h1>
+    <p>{tool.desc}</p>
+  </div>
+
+  <div class="tool-workspace card">
+    <label for="ts-input">Unix 时间戳（秒）</label>
+    <div style="display: flex; gap: var(--space-2);">
+      <input id="ts-input" type="text" placeholder="1700000000" />
+      <button id="btn-now" type="button">当前时间</button>
+    </div>
+    <div class="result" id="ts-output" style="margin-top: var(--space-4);">等待输入…</div>
+
+    <div style="margin-top: var(--space-8);">
+      <label for="date-input">日期 → 时间戳</label>
+      <div style="display: flex; gap: var(--space-2);">
+        <input id="date-input" type="datetime-local" />
+        <button id="btn-convert" type="button">转换</button>
+      </div>
+      <div class="result" id="date-output" style="margin-top: var(--space-4);">等待输入…</div>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  import { toDate, toTimestamp, now } from '../../tools/timestamp/logic';
+  const tsInput = document.getElementById('ts-input') as HTMLInputElement;
+  const tsOut = document.getElementById('ts-output')!;
+  const dateInput = document.getElementById('date-input') as HTMLInputElement;
+  const dateOut = document.getElementById('date-output')!;
+
+  function showTs() {
+    const v = Number(tsInput.value.trim());
+    if (!v) { tsOut.textContent = '等待输入…'; return; }
+    try {
+      const r = toDate(v);
+      tsOut.textContent = `本地时间：${r.local}\nUTC：${r.utc}`;
+    } catch { tsOut.textContent = '✗ 无效时间戳'; }
+  }
+  tsInput.addEventListener('input', showTs);
+  document.getElementById('btn-now')!.addEventListener('click', () => {
+    tsInput.value = String(now());
+    showTs();
+  });
+  document.getElementById('btn-convert')!.addEventListener('click', () => {
+    try { dateOut.textContent = String(toTimestamp(dateInput.value)); }
+    catch (e) { dateOut.textContent = `✗ ${(e as Error).message}`; }
+  });
+</script>

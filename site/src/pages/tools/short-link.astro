@@ -1,0 +1,48 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getTool } from '../../tools/registry';
+const tool = getTool('short-link')!;
+---
+
+<BaseLayout title={tool.name} description={tool.desc} active="tools">
+  <div class="page-head">
+    <a href="/tools" class="back-link">← 返回工具</a>
+    <h1>{tool.name}</h1>
+    <p>{tool.desc}</p>
+    <p style="font-size: var(--text-sm);">这个工具调用后端 API（ASP.NET Core + SQLite），用于验证前后端链路。</p>
+  </div>
+
+  <div class="tool-workspace card">
+    <label for="long-url">长链接</label>
+    <div style="display: flex; gap: var(--space-2);">
+      <input id="long-url" type="text" placeholder="https://example.com/very/long/path" />
+      <button id="btn-shorten" type="button">生成短链</button>
+    </div>
+    <div class="result" id="short-result" style="margin-top: var(--space-4);">等待输入…</div>
+    <div id="short-status" style="font-size: var(--text-sm); color: var(--color-fg-muted); margin-top: var(--space-2);"></div>
+  </div>
+</BaseLayout>
+
+<script>
+  import { apiPost } from '../../lib/api';
+
+  const input = document.getElementById('long-url') as HTMLInputElement;
+  const result = document.getElementById('short-result')!;
+  const status = document.getElementById('short-status')!;
+
+  document.getElementById('btn-shorten')!.addEventListener('click', async () => {
+    const url = input.value.trim();
+    if (!url) { status.textContent = '请输入链接'; return; }
+    status.textContent = '请求中…';
+    result.textContent = '…';
+    try {
+      const res = await apiPost<{ code: string; shortUrl: string; originalUrl: string }>('/api/shorten', { url });
+      if (res.status !== 100000) throw new Error(res.message);
+      result.textContent = res.data.shortUrl;
+      status.textContent = `✓ 已生成，点击跳转到 ${res.data.originalUrl}`;
+    } catch (e) {
+      result.textContent = '✗ 生成失败';
+      status.textContent = `${(e as Error).message}（请确认后端服务已启动）`;
+    }
+  });
+</script>
