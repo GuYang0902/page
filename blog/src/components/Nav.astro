@@ -1,0 +1,77 @@
+---
+interface Props {
+  active?: 'home' | 'posts' | 'works' | 'videos' | 'album' | 'about';
+}
+const { active } = Astro.props;
+
+// 博客站导航：完整板块（对标 leerui 菜单）+ 主站入口 + 主题切换
+const links = [
+  { href: '/', key: 'home', label: '首页' },
+  { href: '/posts', key: 'posts', label: '文章' },
+  { href: '/videos', key: 'videos', label: '视频' },
+  { href: '/works', key: 'works', label: '作品' },
+  { href: '/album', key: 'album', label: '相册' },
+  { href: '/about', key: 'about', label: '关于' },
+] as const;
+---
+
+<header class="site-header">
+  <div class="container">
+    <a href="/" class="brand">Guyang</a>
+    <nav class="nav-links">
+      {links.map((l) => (
+        <a href={l.href} aria-current={active === l.key ? 'page' : undefined}>{l.label}</a>
+      ))}
+      <a href="http://guyang.site" class="ext-link">主站 ↗</a>
+      <a href="http://news.guyang.site" class="ext-link">每日速览 ↗</a>
+      <button class="theme-toggle" type="button" aria-label="切换明暗主题" title="切换明暗主题">
+        <!-- 太阳：浅色主题下显示，点击切到深色 -->
+        <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4.2" fill="currentColor" stroke="none"/>
+          <path d="M12 2.8v2.2M12 19v2.2M2.8 12h2.2M19 12h2.2M5.5 5.5l1.6 1.6M16.9 16.9l1.6 1.6M18.5 5.5l-1.6 1.6M7.1 16.9l-1.6 1.6"/>
+        </svg>
+        <!-- 月亮：深色主题下显示，点击切回浅色 -->
+        <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+          <path d="M20.6 14.2A8.6 8.6 0 0 1 9.8 3.4a.6.6 0 0 0-.72-.72 9.8 9.8 0 1 0 12.24 12.24.6.6 0 0 0-.72-.72z"/>
+        </svg>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    color: var(--color-fg-muted);
+    background: transparent;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-full);
+    cursor: pointer;
+    transition: color var(--motion-fast), border-color var(--motion-fast), background var(--motion-fast), transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .theme-toggle:hover {
+    color: var(--color-accent);
+    border-color: var(--color-accent);
+    transform: rotate(24deg);
+  }
+  .theme-toggle :global(.icon-sun),
+  .theme-toggle :global(.icon-moon) { display: none; }
+  :global([data-theme='light']) .theme-toggle :global(.icon-sun) { display: block; }
+  :global([data-theme='dark']) .theme-toggle :global(.icon-moon) { display: block; }
+
+  .ext-link {
+    color: var(--color-accent);
+    font-weight: 500;
+    border: 1px solid rgba(0, 113, 227, 0.32);
+    border-radius: var(--radius-full);
+    padding: 3px 12px;
+    transition: background var(--motion-fast);
+    white-space: nowrap;
+  }
+  .ext-link:hover { background: rgba(0, 113, 227, 0.08); }
+</style>

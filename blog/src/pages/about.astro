@@ -1,0 +1,109 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="关于" active="about" description="关于这个博客">
+  <div class="page-head">
+    <h1>关于</h1>
+    <p>这个博客是什么，为什么写。</p>
+  </div>
+
+  <section class="about-block">
+    <div class="eyebrow">WHY</div>
+    <h2>为什么写</h2>
+    <p>
+      写下来的，都是当时真的想弄明白的事。
+      把模糊的直觉变成清晰的文字，是检验自己是否真正理解一件事的最好方式。
+    </p>
+  </section>
+
+  <section class="about-block">
+    <div class="eyebrow">WHAT</div>
+    <h2>写什么</h2>
+    <p>
+      技术判断、产品思考、读书笔记，以及一些日常的观察。
+      不追热点，只写自己真正消化过的内容。
+    </p>
+  </section>
+
+  <section class="about-block">
+    <div class="eyebrow">SITE</div>
+    <h2>站点构成</h2>
+    <p>
+      这个博客是独立子站，与主站分开部署：
+      主站 <a href="http://guyang.site">guyang.site</a> 放作品、相册与在线工具，
+      博客这里只放文章。Astro 静态构建，无追踪，加载即读。
+    </p>
+  </section>
+
+  <section class="about-block">
+    <div class="eyebrow">FOLLOW</div>
+    <h2>找我</h2>
+    <div class="follow-links">
+      <a class="follow-card" href="https://github.com/GuYang0902" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+          <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55 0-.27-.01-1.17-.02-2.12-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.26 5.67.41.35.78 1.05.78 2.12 0 1.53-.01 2.76-.01 3.14 0 .3.2.67.8.55A10.51 10.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/>
+        </svg>
+        <span class="follow-name">GitHub</span>
+        <span class="follow-id">@GuYang0902</span>
+        <span class="follow-arrow" aria-hidden="true">↗</span>
+      </a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .about-block { margin-bottom: var(--space-12); }
+  .about-block h2 {
+    font-size: var(--text-lg);
+    margin: 0 0 var(--space-3);
+    letter-spacing: -0.015em;
+  }
+  .about-block p {
+    color: var(--color-fg-muted);
+    line-height: 1.8;
+    max-width: 640px;
+    margin: 0;
+  }
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    color: var(--color-accent);
+    margin-bottom: var(--space-2);
+  }
+
+  .follow-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+  .follow-card {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 18px;
+    background: var(--color-bg-elev);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    color: var(--color-fg);
+    text-decoration: none;
+    transition: border-color 0.25s, transform 0.25s, box-shadow 0.25s;
+  }
+  .follow-card:hover {
+    border-color: var(--color-accent);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 32px -14px rgb(0 113 227 / 30%);
+  }
+  .follow-name { font-weight: 600; }
+  .follow-id {
+    color: var(--color-fg-muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+  }
+  .follow-arrow {
+    color: var(--color-accent);
+    transition: transform 0.25s;
+  }
+  .follow-card:hover .follow-arrow { transform: translate(2px, -2px); }
+</style>

@@ -1,0 +1,20 @@
+<footer class="site-footer">
+  <div class="container">
+    <p>© {new Date().getFullYear()} Guyang · <a href="http://guyang.site">主站 guyang.site</a> · <a href="http://news.guyang.site">每日速览 news.guyang.site</a> · 用 Astro 构建</p>
+    <p class="beian">
+      <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">苏ICP备2026000000号-1</a>
+    </p>
+  </div>
+</footer>
+
+<style>
+  .beian {
+    margin-top: 6px;
+    font-size: var(--text-xs);
+  }
+  .beian a {
+    color: var(--color-fg-muted);
+    transition: color var(--motion-fast);
+  }
+  .beian a:hover { color: var(--color-accent); }
+</style>

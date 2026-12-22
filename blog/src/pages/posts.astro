@@ -1,0 +1,278 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const allPosts = await getCollection('posts', ({ data }) => !data.draft);
+const posts = allPosts.sort((a, b) => {
+  if (a.data.pinned !== b.data.pinned) return a.data.pinned ? -1 : 1;
+  return b.data.date.getTime() - a.data.date.getTime();
+}).map((post, i) => ({
+  ...post,
+  index: String(i + 1).padStart(2, '0'),
+  dateStr: post.data.date.toISOString().slice(0, 10),
+  minutes: Math.max(1, Math.round((post.body?.length ?? 800) / 400)),
+}));
+
+const tags = [...new Set(posts.map((p) => p.data.tag))];
+---
+
+<BaseLayout title="文章" active="posts" description="全部文章">
+  <div class="page-head">
+    <h1>文章</h1>
+    <p>共 {posts.length} 篇 · 写下来的，都是当时真的想弄明白的事</p>
+  </div>
+
+  <div class="filters" id="filters" role="group" aria-label="按标签筛选">
+    <button class="filter-chip active" type="button" data-filter="all">全部 <span class="count">{posts.length}</span></button>
+    {tags.map((tag) => (
+      <button class="filter-chip" type="button" data-filter={tag}>
+        {tag} <span class="count">{posts.filter((p) => p.data.tag === tag).length}</span>
+      </button>
+    ))}
+  </div>
+
+  <div class="post-list" id="post-list">
+    {posts.map((post) => (
+      <article class="post-item" data-tag={post.data.tag}>
+        <a href={`/posts/${post.id}/`} class="post-link">
+          <span class="post-glow" aria-hidden="true"></span>
+          <div class="post-top">
+            <span class="post-index">{post.index}</span>
+            <span class="post-tag">{post.data.tag}</span>
+            <span class="post-meta">
+              <time datetime={post.dateStr}>{post.dateStr}</time>
+              <span class="meta-dot">·</span>
+              约 {post.minutes} 分钟
+            </span>
+          </div>
+          <h3 class="post-title">{post.data.title}</h3>
+          <p class="post-excerpt">{post.data.description}</p>
+          <div class="post-foot">
+            <span class="read-more">阅读全文</span>
+            <span class="read-arrow" aria-hidden="true">↗</span>
+          </div>
+        </a>
+      </article>
+    ))}
+  </div>
+  <p class="empty-hint" id="empty-hint" hidden>这个分类下还没有文章</p>
+</BaseLayout>
+
+<style>
+  .filters {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: var(--space-8);
+  }
+  .filter-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 15px;
+    border-radius: var(--radius-full);
+    border: 1px solid var(--color-border);
+    background: var(--color-bg-elev);
+    color: var(--color-fg-muted);
+    font-family: inherit;
+    font-size: var(--text-xs);
+    cursor: pointer;
+    transition: color 0.25s, transform 0.25s, box-shadow 0.25s, border-color 0.25s;
+  }
+  .filter-chip:hover {
+    color: var(--color-fg);
+    transform: translateY(-1px);
+  }
+  .filter-chip .count {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    opacity: 0.65;
+  }
+  /* 选中态：光谱描边环 */
+  .filter-chip.active {
+    color: var(--color-accent);
+    border: 1px solid transparent;
+    background:
+      linear-gradient(var(--color-bg-elev), var(--color-bg-elev)) padding-box,
+      linear-gradient(120deg, #ff9f0a, #0071e3 50%, #af52de) border-box;
+    box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.09);
+    font-weight: 500;
+  }
+
+  .post-list {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .post-item {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .post-item.in {
+    opacity: 1;
+    transform: none;
+  }
+  .post-item[hidden] { display: none; }
+
+  .post-link {
+    position: relative;
+    display: block;
+    padding: 28px 32px 24px;
+    border-radius: 16px;
+    background: var(--color-bg-elev);
+    border: 1px solid var(--color-border);
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s, border-color 0.35s;
+  }
+  .post-link:hover {
+    transform: translateY(-3px);
+    border-color: rgba(0, 113, 227, 0.4);
+    box-shadow: 0 2px 6px rgb(0 0 0 / 5%), 0 20px 48px -20px rgb(0 113 227 / 22%);
+  }
+  .post-glow {
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: linear-gradient(180deg, #ff9f0a, #0071e3 50%, #af52de);
+    opacity: 0;
+    transform: scaleY(0.2);
+    transform-origin: center;
+    transition: opacity 0.3s, transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .post-item:hover .post-glow {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+
+  .post-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .post-index {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--color-accent);
+    opacity: 0.75;
+    letter-spacing: 0.06em;
+  }
+  .post-tag {
+    font-size: var(--text-xs);
+    color: var(--color-accent);
+    background: rgba(0, 113, 227, 0.09);
+    border: 1px solid rgba(0, 113, 227, 0.16);
+    border-radius: var(--radius-full);
+    padding: 2px 10px;
+  }
+  :global([data-theme="dark"]) .post-tag {
+    background: rgba(10, 132, 255, 0.16);
+    border-color: rgba(10, 132, 255, 0.28);
+  }
+  .post-meta {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--color-fg-muted);
+  }
+  .meta-dot { margin: 0 6px; opacity: 0.5; }
+
+  .post-title {
+    margin: 0;
+    font-size: clamp(1.2rem, 2.3vw, 1.55rem);
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: -0.015em;
+    color: var(--color-fg);
+    transition: color 0.25s;
+  }
+  .post-item:hover .post-title { color: var(--color-accent); }
+
+  .post-excerpt {
+    margin: 10px 0 0;
+    font-size: var(--text-sm);
+    line-height: 1.75;
+    color: var(--color-fg-muted);
+  }
+  .post-foot {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    margin-top: 16px;
+    font-size: var(--text-xs);
+    color: var(--color-accent);
+    opacity: 0.75;
+    transition: opacity 0.25s;
+  }
+  .post-item:hover .post-foot { opacity: 1; }
+  .read-arrow {
+    display: inline-block;
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .post-item:hover .read-arrow { transform: translate(3px, -3px); }
+
+  .empty-hint {
+    text-align: center;
+    color: var(--color-fg-muted);
+    padding: var(--space-12) 0;
+  }
+
+  @media (max-width: 600px) {
+    .post-link { padding: 22px 20px 20px; }
+    .post-meta { margin-left: 0; width: 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .post-item { opacity: 1; transform: none; transition: none; }
+  }
+</style>
+
+<script>
+  const chips = document.querySelectorAll<HTMLElement>('.filter-chip');
+  const items = document.querySelectorAll<HTMLElement>('.post-item');
+  const emptyHint = document.getElementById('empty-hint')!;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function reveal(visible: HTMLElement[]) {
+    visible.forEach((item, i) => {
+      item.style.transitionDelay = `${Math.min(i, 8) * 60}ms`;
+      requestAnimationFrame(() => item.classList.add('in'));
+    });
+  }
+
+  if ('IntersectionObserver' in window && !reduced) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          const el = entry.target as HTMLElement;
+          const siblings = [...el.parentElement!.querySelectorAll<HTMLElement>('.post-item:not([hidden])')];
+          el.style.transitionDelay = `${Math.min(siblings.indexOf(el), 8) * 60}ms`;
+          el.classList.add('in');
+          io.unobserve(el);
+        }
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -20px 0px' });
+    items.forEach((item) => io.observe(item));
+  } else {
+    items.forEach((item) => item.classList.add('in'));
+  }
+
+  chips.forEach((chip) => {
+    chip.addEventListener('click', () => {
+      chips.forEach((c) => c.classList.remove('active'));
+      chip.classList.add('active');
+      const f = chip.getAttribute('data-filter');
+      const visible: HTMLElement[] = [];
+      items.forEach((item) => {
+        const show = !f || f === 'all' || item.getAttribute('data-tag') === f;
+        item.hidden = !show;
+        if (show) visible.push(item);
+      });
+      emptyHint.hidden = visible.length > 0;
+      reveal(visible);
+    });
+  });
+</script>

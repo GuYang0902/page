@@ -1,0 +1,177 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { PHOTOS, CATEGORIES } from '../data/photos';
+---
+
+<BaseLayout title="相册" active="album" description="工作之外的那些时刻">
+  <div class="page-head">
+    <div class="page-eyebrow">LIFE</div>
+    <h1>相册</h1>
+    <p>工作之外的那些时刻，我都记着。</p>
+  </div>
+
+  <!-- 分类筛选：全部 + 各分类（leerui 式） -->
+  <div class="album-tabs" role="tablist" aria-label="照片分类">
+    <button class="tab active" type="button" data-cat="all" role="tab" aria-selected="true">
+      全部<span class="tab-count">{PHOTOS.length}</span>
+    </button>
+    {CATEGORIES.map((cat) => (
+      <button class="tab" type="button" data-cat={cat} role="tab" aria-selected="false">
+        {cat}<span class="tab-count">{PHOTOS.filter((p) => p.category === cat).length}</span>
+      </button>
+    ))}
+  </div>
+
+  <!-- 照片瀑布流：直角 + 保留原始比例 + hover 备注浮层（peal 风格） -->
+  <div class="album-grid" id="album-grid">
+    {PHOTOS.map((p) => (
+      <figure class="photo-tile" data-cat={p.category} style={`aspect-ratio: ${p.w} / ${p.h};`}>
+        <img src={`/album/${p.src}`} alt={p.caption} loading="lazy" width={p.w} height={p.h} />
+        <figcaption class="photo-overlay">
+          <span class="photo-caption">{p.caption}</span>
+          <span class="photo-date">{p.date}</span>
+        </figcaption>
+      </figure>
+    ))}
+  </div>
+  <p class="album-empty-hint" id="album-empty" hidden>这个分类还没有照片</p>
+</BaseLayout>
+
+<style>
+  .page-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    color: var(--color-accent);
+    margin-bottom: 8px;
+  }
+
+  /* ── 分类 tab ── */
+  .album-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: var(--space-6);
+  }
+  .tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: var(--text-sm);
+    font-family: inherit;
+    color: var(--color-fg-muted);
+    background: transparent;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-full);
+    padding: 6px 16px;
+    cursor: pointer;
+    transition: color 0.25s, border-color 0.25s, background 0.25s;
+  }
+  .tab:hover { color: var(--color-fg); border-color: var(--color-fg-muted); }
+  .tab.active {
+    color: #fff;
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+  .tab-count {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    opacity: 0.72;
+  }
+
+  /* ── 照片瀑布流：CSS columns 按列填充，保留原始比例，不裁剪 ── */
+  .album-grid {
+    columns: 4 220px;
+    column-gap: 10px;
+  }
+  .photo-tile {
+    position: relative;
+    margin: 0 0 10px;
+    break-inside: avoid;
+    overflow: hidden;
+    background: var(--color-bg-elev);
+    cursor: pointer;
+  }
+  .photo-tile img {
+    width: 100%;
+    height: auto;
+    display: block;
+    transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), filter 0.5s;
+  }
+  .photo-tile:hover img {
+    transform: scale(1.04);
+    filter: brightness(0.82);
+  }
+
+  /* hover 浮层：备注 + 日期 */
+  .photo-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 3px;
+    padding: 14px 16px;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.68) 0%, rgba(0, 0, 0, 0.28) 42%, transparent 72%);
+    opacity: 0;
+    transition: opacity 0.35s ease;
+  }
+  .photo-tile:hover .photo-overlay,
+  .photo-tile:focus-within .photo-overlay { opacity: 1; }
+  .photo-caption {
+    color: #fff;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    line-height: 1.45;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    transform: translateY(6px);
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .photo-date {
+    color: rgba(255, 255, 255, 0.72);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    transform: translateY(6px);
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1) 0.03s;
+  }
+  .photo-tile:hover .photo-caption,
+  .photo-tile:hover .photo-date { transform: none; }
+
+  .album-empty-hint {
+    text-align: center;
+    color: var(--color-fg-muted);
+    padding: var(--space-10) 0;
+  }
+
+  @media (max-width: 600px) {
+    .album-grid { columns: 2; column-gap: 6px; }
+    .photo-tile { margin-bottom: 6px; }
+    .photo-overlay { padding: 10px 12px; }
+  }
+</style>
+
+<script>
+  // 分类过滤：点击 tab，只显示对应分类
+  const tabs = document.querySelectorAll<HTMLButtonElement>('.album-tabs .tab');
+  const tiles = document.querySelectorAll<HTMLElement>('.photo-tile');
+  const emptyHint = document.getElementById('album-empty');
+
+  tabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const cat = tab.dataset.cat;
+      tabs.forEach((t) => {
+        const on = t === tab;
+        t.classList.toggle('active', on);
+        t.setAttribute('aria-selected', String(on));
+      });
+      let visible = 0;
+      tiles.forEach((tile) => {
+        const show = cat === 'all' || tile.dataset.cat === cat;
+        tile.hidden = !show;
+        if (show) visible++;
+      });
+      if (emptyHint) emptyHint.hidden = visible > 0;
+    });
+  });
+</script>
