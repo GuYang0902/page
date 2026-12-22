@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="MySite.Application/MySite.Application.csproj" />
+  <Project Path="MySite.Domain/MySite.Domain.csproj" />
+  <Project Path="MySite.Infrastructure/MySite.Infrastructure.csproj" />
+  <Project Path="MySite.Web/MySite.Web.csproj" />
+</Solution>
