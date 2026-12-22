@@ -1,0 +1,200 @@
+---
+import '../styles/global.css';
+import Sidebar from '../components/Sidebar.astro';
+import SearchOverlay from '../components/SearchOverlay.astro';
+import { SECTIONS, sectionStyles } from '../data/sections';
+
+interface Props {
+  title: string;
+  currentDate: string;
+  description?: string;
+}
+const { title, currentDate, description = '每日热点资讯汇总 · 按日期归档，附原文直达链接' } = Astro.props;
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <title>{title} · Guyang Daily</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <style is:global set:html={sectionStyles()} />
+    <script is:inline>
+      (function () {
+        try {
+          var saved = localStorage.getItem('theme');
+          var theme = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+          var mobile = window.innerWidth <= 900;
+          var sb = mobile ? 'closed' : (localStorage.getItem('news-sidebar') || 'open');
+          document.documentElement.setAttribute('data-sidebar', sb);
+        } catch (e) {
+          document.documentElement.setAttribute('data-sidebar', 'open');
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div class="shell">
+      <Sidebar currentDate={currentDate} />
+      <main class="content">
+        <slot />
+      </main>
+    </div>
+
+    <button class="floating-open" id="floatingOpen" type="button" aria-label="展开日期时间轴" title="展开日期时间轴">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/></svg>
+    </button>
+    <button class="to-top" id="toTop" type="button" aria-label="返回顶部">↑</button>
+    <SearchOverlay sections={SECTIONS} />
+
+    <script is:inline>
+      (function () {
+        var root = document.documentElement;
+        var sidebar = document.getElementById('sidebar');
+        var topBtn = document.getElementById('toTop');
+        var isMobile = function () { return window.innerWidth <= 900; };
+
+        function openSidebar() {
+          root.setAttribute('data-sidebar', 'open');
+          if (isMobile()) sidebar.classList.add('open');
+          else { try { localStorage.setItem('news-sidebar', 'open'); } catch (e) {} }
+        }
+        function closeSidebar() {
+          root.setAttribute('data-sidebar', 'closed');
+          sidebar.classList.remove('open');
+          if (!isMobile()) { try { localStorage.setItem('news-sidebar', 'closed'); } catch (e) {} }
+        }
+        function toggleSidebar() {
+          var opened = isMobile() ? sidebar.classList.contains('open') : root.getAttribute('data-sidebar') !== 'closed';
+          opened ? closeSidebar() : openSidebar();
+        }
+
+        ['sidebarClose', 'sidebarCollapse'].forEach(function (id) {
+          document.getElementById(id)?.addEventListener('click', closeSidebar);
+        });
+        document.getElementById('floatingOpen')?.addEventListener('click', openSidebar);
+        document.addEventListener('click', function (e) {
+          var theme = e.target.closest('.theme-toggle');
+          if (theme) {
+            var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            root.setAttribute('data-theme', next);
+            try { localStorage.setItem('theme', next); } catch (err) {}
+          }
+          if (isMobile() && sidebar.classList.contains('open') && !sidebar.contains(e.target) && !e.target.closest('#floatingOpen')) {
+            closeSidebar();
+          }
+          var searchTrigger = e.target.closest('[data-open-search]');
+          if (searchTrigger) { e.preventDefault(); openSearch(); }
+        });
+        window.addEventListener('resize', function () {
+          if (isMobile()) { sidebar.classList.remove('open'); root.setAttribute('data-sidebar', 'closed'); }
+        });
+
+        // 搜索
+        var overlay = document.getElementById('searchOverlay');
+        var input = document.getElementById('searchInput');
+        var results = document.getElementById('searchResults');
+        var countEl = document.getElementById('searchCount');
+        var filters = document.getElementById('searchFilters');
+        var index = null, activeSec = 'all', activeIdx = -1, shown = [], timer = null;
+
+        function openSearch() {
+          overlay.classList.add('open');
+          input.value = '';
+          activeIdx = -1;
+          render('');
+          setTimeout(function () { input.focus(); }, 30);
+          if (!index) {
+            fetch('/search-index.json').then(function (r) { return r.json(); }).then(function (data) {
+              index = data;
+              countEl.textContent = '共收录 ' + index.length + ' 条索引';
+              render(input.value);
+            }).catch(function () {
+              countEl.textContent = '索引加载失败';
+            });
+          }
+        }
+        function closeSearch() { overlay.classList.remove('open'); }
+        function esc(s) {
+          return String(s || '').replace(/[&<>"']/g, function (c) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+          });
+        }
+        function hl(text, words) {
+          var out = esc(text);
+          words.forEach(function (w) {
+            if (!w) return;
+            var re = new RegExp('(' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
+            out = out.replace(re, '<mark>$1</mark>');
+          });
+          return out;
+        }
+        function render(q) {
+          if (!index) { results.innerHTML = '<div class="search-hint">正在加载索引…</div>'; return; }
+          var words = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+          shown = index.filter(function (it) {
+            if (activeSec !== 'all' && it.secKey !== activeSec) return false;
+            if (!words.length) return true;
+            var hay = (it.title + ' ' + it.body + ' ' + it.meta + ' ' + it.dateLabel + ' ' + it.secName).toLowerCase();
+            return words.every(function (w) { return hay.indexOf(w) !== -1; });
+          }).slice(0, 60);
+          countEl.textContent = '命中 ' + shown.length + ' 条 / 共 ' + index.length + ' 条索引';
+          if (!shown.length) {
+            results.innerHTML = '<div class="search-hint">没有找到匹配内容，换个关键词试试</div>';
+            return;
+          }
+          results.innerHTML = shown.map(function (it, i) {
+            return '<a class="result-item" data-idx="' + i + '" href="' + esc(it.url) + '">' +
+              '<div class="result-meta"><span class="sec">' + esc(it.secName) + '</span><span>' + esc(it.dateLabel) + '</span>' +
+              (it.href ? '<span style="margin-left:auto;font-size:10px">含原文链接 ↗</span>' : '') +
+              '</div><div class="result-title">' + hl(it.title, words) + '</div>' +
+              (it.body ? '<div class="result-desc">' + hl(it.body.slice(0, 110), words) + (it.body.length > 110 ? '…' : '') + '</div>' : '') +
+              '</a>';
+          }).join('');
+        }
+
+        document.getElementById('openSearch')?.addEventListener('click', openSearch);
+        document.getElementById('searchClose')?.addEventListener('click', closeSearch);
+        overlay.addEventListener('click', function (e) {
+          if (e.target === overlay) closeSearch();
+          if (e.target.closest('[data-ext]')) { e.stopPropagation(); return; }
+          var item = e.target.closest('.result-item');
+          if (item) closeSearch();
+        });
+        filters.addEventListener('click', function (e) {
+          var chip = e.target.closest('.filter-chip');
+          if (!chip) return;
+          activeSec = chip.dataset.sec;
+          filters.querySelectorAll('.filter-chip').forEach(function (c) { c.classList.toggle('active', c === chip); });
+          render(input.value);
+        });
+        input.addEventListener('input', function () {
+          clearTimeout(timer);
+          timer = setTimeout(function () { render(input.value); }, 100);
+        });
+        input.addEventListener('keydown', function (e) {
+          if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            e.preventDefault();
+            activeIdx = e.key === 'ArrowDown' ? Math.min(activeIdx + 1, shown.length - 1) : Math.max(activeIdx - 1, 0);
+            results.querySelectorAll('.result-item').forEach(function (el, i) { el.style.background = i === activeIdx ? 'var(--color-code-bg)' : ''; });
+            results.querySelectorAll('.result-item')[activeIdx]?.scrollIntoView({ block: 'nearest' });
+          } else if (e.key === 'Enter' && activeIdx >= 0 && shown[activeIdx]) {
+            window.location.href = shown[activeIdx].url;
+          }
+        });
+        document.addEventListener('keydown', function (e) {
+          if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); overlay.classList.contains('open') ? closeSearch() : openSearch(); }
+          else if (e.key === 'Escape' && overlay.classList.contains('open')) closeSearch();
+          else if (e.key === '/' && !overlay.classList.contains('open') && !e.target.closest('input,textarea')) { e.preventDefault(); openSearch(); }
+          else if (e.key === '[' && !overlay.classList.contains('open') && !e.target.closest('input,textarea')) toggleSidebar();
+        });
+
+        window.addEventListener('scroll', function () { topBtn.classList.toggle('show', window.scrollY > 500); }, { passive: true });
+        topBtn.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+      })();
+    </script>
+  </body>
+</html>

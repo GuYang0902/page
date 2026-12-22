@@ -1,0 +1,11 @@
+---
+import AppLayout from '../layouts/AppLayout.astro';
+import DayContent from '../components/DayContent.astro';
+import { latestDay } from '../data';
+
+const day = latestDay;
+---
+
+<AppLayout title={day.label} currentDate={day.date} description={day.summary}>
+  <DayContent day={day} />
+</AppLayout>

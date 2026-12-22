@@ -1,0 +1,154 @@
+---
+import type { DayData } from '../data/types';
+import { getPrevNext, dayUrl } from '../data';
+import { SECTION_MAP } from '../data/sections';
+
+interface Props { day: DayData }
+const { day } = Astro.props;
+const { prev, next } = getPrevNext(day.date);
+const [y, m, d] = day.date.split('-');
+---
+
+<div class="page-inner">
+  <section class="hero">
+    <div class="hero-in">
+      <div class="kicker">
+        <span class="pill">{y}年{m}月{d}日 · {day.weekday}</span>
+        {day.special && <span class="pill">{day.special}</span>}
+        <span>DAILY DIGEST / {day.sections.length} 大板块 + 彩蛋</span>
+      </div>
+      <h1>今天发生了什么大事</h1>
+      <p>{day.summary}</p>
+      <div class="kw">
+        {day.keywords.map((k) => <span><b>#{k.tag}</b> {k.desc}</span>)}
+      </div>
+      <div class="hero-tip">↗ 每张头条与卡片下方均附「原文直达」链接，点击可跳转对应报道；页末附完整来源索引</div>
+    </div>
+  </section>
+
+  <nav class="sec-nav" aria-label="板块导航">
+    {day.sections.map((s) => <a href={`#${s.key}`}>{(s.title || SECTION_MAP[s.key]?.title || s.key).replace('模块', '').trim()}</a>)}
+    <a href="#omt">One More Thing</a>
+    <a href="#sources">来源索引</a>
+  </nav>
+
+  {day.sections.map((sec) => {
+    const meta = SECTION_MAP[sec.key];
+    return (
+    <section class={`section s-${sec.key}`} id={sec.key}>
+      <div class="sec-head">
+        <span class="sec-num">{sec.num || meta?.num || ''}</span>
+        <h2>{sec.title || meta?.title || sec.key} <span class="en">{sec.en || meta?.en || ''}</span></h2>
+        <p class="sec-desc">{sec.desc || meta?.desc || ''}</p>
+      </div>
+
+      <article class="lead" id={sec.lead.id}>
+        <div class="tags">
+          <span class="tag hot">头条</span>
+          {sec.lead.tags.map((t) => <span class="tag">{t}</span>)}
+          {sec.lead.src && <span class="src">{sec.lead.src}</span>}
+        </div>
+        <h3><a href={sec.lead.links[0]?.href} target="_blank" rel="noopener noreferrer">{sec.lead.title}</a></h3>
+        <p>{sec.lead.body}</p>
+        {sec.lead.takeaway && <div class="takeaway"><b>一句话看点：</b>{sec.lead.takeaway}</div>}
+        <div class="links">
+          {sec.lead.links.map((lk) => (
+            <a class="lk" href={lk.href} target="_blank" rel="noopener noreferrer" title={lk.title}>{lk.label} <span>↗</span></a>
+          ))}
+        </div>
+      </article>
+
+      <div class="grid">
+        {sec.cards.map((card) => (
+          <article class="card" id={card.id}>
+            <div class="tags">
+              {card.tags.map((t, i) => <span class:list={['tag', { hot: card.hot && i === 0 }]}>{t}</span>)}
+              {card.src && <span class="src">{card.src}</span>}
+            </div>
+            <h4><a href={card.links[0]?.href} target="_blank" rel="noopener noreferrer">{card.title}</a></h4>
+            <p>{card.body}</p>
+            {card.meta && <div class="card-meta">{card.meta}</div>}
+            <div class="links">
+              {card.links.map((lk) => (
+                <a class="lk" href={lk.href} target="_blank" rel="noopener noreferrer" title={lk.title}>{lk.label} <span>↗</span></a>
+              ))}
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+    );
+  })}
+
+  <section class="omt" id="omt">
+    <div class="omt-top">
+      <span class="omt-label">✦ One More Thing</span>
+      <h2><a href={day.omt.links[0]?.href} target="_blank" rel="noopener noreferrer">{day.omt.title}</a></h2>
+      <p class="sub">{day.omt.sub}</p>
+    </div>
+    <div class="omt-body">
+      <div class="omt-story">
+        {day.omt.paragraphs.map((p) => <p set:html={p} />)}
+        <div class="timeline">
+          {day.omt.timeline.map((t) => (
+            <div class="tl-item"><span class="t">{t.t}</span><span>{t.text}</span></div>
+          ))}
+        </div>
+        <div class="links">
+          {day.omt.links.map((lk) => (
+            <a class="lk" href={lk.href} target="_blank" rel="noopener noreferrer">{lk.label} <span>↗</span></a>
+          ))}
+        </div>
+      </div>
+      <div class="omt-side">
+        {day.omt.eggs.map((egg, i) => (
+          <div class="egg" id={`egg-${i}`}>
+            <div class="k">{egg.k}</div>
+            <h4><a href={egg.links[0]?.href} target="_blank" rel="noopener noreferrer">{egg.title}</a></h4>
+            <p>{egg.body}</p>
+            <div class="links">
+              {egg.links.map((lk) => (
+                <a class="lk" href={lk.href} target="_blank" rel="noopener noreferrer">{lk.label} <span>↗</span></a>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+    <div class="omt-foot">
+      <span>{day.omt.footLeft}</span>
+      <span>{day.omt.footRight}</span>
+    </div>
+  </section>
+
+  <div class="stats">
+    {day.stats.map((s) => <div class="stat"><b>{s.value}</b><span>{s.label}</span></div>)}
+  </div>
+
+  <div class="index-box" id="sources">
+    <h3>全部来源索引</h3>
+    <p class="hint">按板块列出本次收集的全部可跳转报道，点击即可直达原文（新窗口打开）。</p>
+    <div class="index-grid">
+      {day.sources.map((g) => (
+        <div class="index-col">
+          <h4>{g.title}</h4>
+          <ul>
+            {g.items.map((item) => (
+              <li>
+                {item.src && <span class="srcname">{item.src}</span>}
+                <a href={item.href} target="_blank" rel="noopener noreferrer">{item.label} ↗</a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <div class="day-pager">
+    {prev ? <a class="prev" href={dayUrl(prev.date)}>← {prev.label}{prev.special ? ` · ${prev.special}` : ''}</a> : <span></span>}
+    {next ? <a class="next" href={dayUrl(next.date)}>{next.label}{next.special ? ` · ${next.special}` : ''} →</a> : <span></span>}
+  </div>
+
+  <div class="foot-note">{day.note}</div>
+</div>

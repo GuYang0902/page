@@ -1,0 +1,21 @@
+---
+import AppLayout from '../../../layouts/AppLayout.astro';
+import DayContent from '../../../components/DayContent.astro';
+import { allDays } from '../../../data';
+
+export function getStaticPaths() {
+  return allDays.map((day) => {
+    const [year, month, d] = day.date.split('-');
+    return {
+      params: { year, month, day: d },
+      props: { day },
+    };
+  });
+}
+
+const { day } = Astro.props;
+---
+
+<AppLayout title={day.label} currentDate={day.date} description={day.summary}>
+  <DayContent day={day} />
+</AppLayout>
