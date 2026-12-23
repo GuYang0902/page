@@ -1,0 +1,402 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="充电待机 · 配置" description="自定义左右槽位模块、轮换、夜间模式与照片库" active="tools">
+  <div class="page-head">
+    <a href="/tools/standby" class="back-link">← 返回充电待机</a>
+    <h1>充电待机 · 配置</h1>
+    <p>左右槽位放任意模块，改动自动保存，右侧预览实时生效。</p>
+  </div>
+
+  <div class="st-layout">
+    <div class="st-col">
+      <section class="card st-card">
+        <h2>全局</h2>
+        <div class="frm">
+          <label>槽内轮换间隔（秒，0 = 不轮换）<input type="number" id="g-rotate" min="0" max="3600" /></label>
+          <label>淡入淡出时长
+            <select id="g-fade">
+              <option value="300">0.3 秒</option>
+              <option value="600">0.6 秒</option>
+              <option value="900">0.9 秒</option>
+              <option value="1500">1.5 秒</option>
+            </select>
+          </label>
+          <label>夜间模式（22:00–6:00 红色暗调）
+            <select id="g-night">
+              <option value="auto">自动</option>
+              <option value="on">始终开</option>
+              <option value="off">关</option>
+            </select>
+          </label>
+          <label>无操作变暗（秒，0 = 不变暗）<input type="number" id="g-dim" min="0" max="3600" /></label>
+          <label>强调色（空 = 默认蓝）<input type="text" id="g-accent" placeholder="#6ea8ff" /></label>
+        </div>
+      </section>
+
+      <section class="card st-card">
+        <h2>照片库 <span class="st-sub">存浏览器 IndexedDB，不上传服务器</span></h2>
+        <input type="file" id="ph-input" accept="image/*" multiple class="ph-file" />
+        <div id="ph-grid" class="ph-grid"></div>
+        <p class="st-tip" id="ph-count"></p>
+      </section>
+
+      <section class="card st-card">
+        <h2>左槽模块</h2>
+        <div id="slot-left"></div>
+        <div class="add-row">
+          <select id="add-left"></select>
+          <button type="button" class="mini-btn" id="btn-add-left">添加到左槽</button>
+        </div>
+      </section>
+
+      <section class="card st-card">
+        <h2>右槽模块</h2>
+        <div id="slot-right"></div>
+        <div class="add-row">
+          <select id="add-right"></select>
+          <button type="button" class="mini-btn" id="btn-add-right">添加到右槽</button>
+        </div>
+      </section>
+
+      <section class="card st-card">
+        <h2>导入 / 导出</h2>
+        <textarea id="io-text" rows="6" placeholder="点「导出」生成 JSON；或粘贴 JSON 后点「导入」"></textarea>
+        <div class="cfg-actions">
+          <button type="button" class="mini-btn" id="btn-export">导出</button>
+          <button type="button" class="mini-btn" id="btn-import">导入</button>
+          <button type="button" class="mini-btn" id="btn-reset">恢复默认</button>
+        </div>
+      </section>
+    </div>
+
+    <div class="st-col st-preview">
+      <p class="preview-label">实时预览（保存后自动刷新）</p>
+      <iframe id="pv" title="预览" src="/tools/standby?embed=1"></iframe>
+      <p class="st-tip"><a href="/tools/standby" target="_blank">打开全屏展示页 ↗</a> · 建议 F 键全屏后横屏摆放</p>
+    </div>
+  </div>
+  <p class="save-msg" id="save-msg"></p>
+</BaseLayout>
+
+<style>
+  .st-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
+    gap: var(--space-6);
+    margin-top: var(--space-6);
+    align-items: start;
+  }
+  .st-card { padding: var(--space-5); margin-bottom: var(--space-5); }
+  .st-card h2 { font-size: var(--text-base); margin-bottom: var(--space-4); }
+  .st-sub { font-size: var(--text-xs); color: var(--color-fg-muted); font-weight: 400; }
+  .frm { display: flex; flex-direction: column; gap: var(--space-3); }
+  .frm label {
+    display: flex; flex-direction: column; gap: 6px;
+    font-size: var(--text-sm); color: var(--color-fg-muted);
+  }
+  .frm input, .frm select, #io-text, .add-row select {
+    background: var(--color-bg-elev);
+    color: var(--color-fg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    padding: 8px 10px;
+    font-size: var(--text-sm);
+    font-family: inherit;
+  }
+  .frm input:focus, .frm select:focus { outline: none; border-color: var(--color-accent); }
+  .ph-file { font-size: var(--text-sm); margin-bottom: var(--space-3); }
+  .ph-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
+  .ph-cell { position: relative; aspect-ratio: 1; border-radius: var(--radius-sm); overflow: hidden; border: 1px solid var(--color-border); }
+  .ph-cell img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .ph-del {
+    position: absolute; top: 4px; right: 4px;
+    width: 22px; height: 22px; border-radius: 50%;
+    background: rgba(0,0,0,.55); color: #fff;
+    border: none; cursor: pointer; font-size: 13px; line-height: 1;
+  }
+  .mod-item { border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: var(--space-3); margin-bottom: var(--space-3); }
+  .mod-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-2); }
+  .mod-name { font-size: var(--text-sm); font-weight: 500; }
+  .mod-ops { display: flex; gap: 6px; }
+  .mod-ops button {
+    background: transparent; color: var(--color-fg-muted);
+    border: 1px solid var(--color-border); border-radius: var(--radius-sm);
+    padding: 3px 8px; font-size: var(--text-xs); cursor: pointer; font-family: inherit;
+  }
+  .mod-ops button:hover { color: var(--color-accent); border-color: var(--color-accent); }
+  .mod-form { display: flex; flex-direction: column; gap: var(--space-2); }
+  .mod-form label.fld {
+    display: flex; flex-direction: column; gap: 4px;
+    font-size: var(--text-xs); color: var(--color-fg-muted);
+  }
+  .mod-form input, .mod-form select, .mod-form textarea {
+    background: var(--color-bg-elev); color: var(--color-fg);
+    border: 1px solid var(--color-border); border-radius: var(--radius-sm);
+    padding: 6px 8px; font-size: var(--text-sm); font-family: inherit;
+  }
+  .mod-form textarea { resize: vertical; }
+  .add-row { display: flex; gap: var(--space-2); margin-top: var(--space-3); }
+  .add-row select { flex: 1; }
+  .mini-btn {
+    background: transparent; color: var(--color-fg-muted);
+    border: 1px solid var(--color-border); border-radius: var(--radius-sm);
+    padding: 8px 12px; font-size: var(--text-sm); cursor: pointer; font-family: inherit;
+    white-space: nowrap;
+  }
+  .mini-btn:hover { color: var(--color-accent); border-color: var(--color-accent); }
+  .cfg-actions { display: flex; gap: var(--space-2); margin-top: var(--space-3); flex-wrap: wrap; }
+  #io-text { width: 100%; resize: vertical; font-family: var(--font-mono); }
+  .st-preview { position: sticky; top: 72px; }
+  .preview-label { font-size: var(--text-sm); color: var(--color-fg-muted); margin-bottom: var(--space-2); }
+  #pv {
+    width: 100%; height: 480px;
+    border: 1px solid var(--color-border); border-radius: var(--radius-lg);
+    background: #0a0c12;
+  }
+  .st-tip { font-size: var(--text-xs); color: var(--color-fg-muted); margin-top: var(--space-2); line-height: 1.6; }
+  .st-tip a { color: var(--color-accent); }
+  .save-msg { text-align: center; font-size: var(--text-sm); color: var(--color-accent); min-height: 1.4em; margin-top: var(--space-4); }
+  @media (max-width: 960px) {
+    .st-layout { grid-template-columns: 1fr; }
+    .st-preview { position: static; }
+  }
+</style>
+
+<script>
+  import { loadConfig, saveConfig, resetConfig, exportJSON, importJSON, DEFAULT_CONFIG, type StandbyConfig } from '../../../tools/standby/config';
+  import { MODULES, getModule } from '../../../tools/standby/modules/registry';
+  import { addPhoto, listPhotos, deletePhoto, type PhotoRec } from '../../../tools/standby/photoStore';
+  import type { FieldDef, ModuleProps } from '../../../tools/standby/types';
+
+  const el = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const input = (id: string) => el<HTMLInputElement>(id);
+  const select = (id: string) => el<HTMLSelectElement>(id);
+  const saveMsg = el<HTMLElement>('save-msg');
+  const pv = el<HTMLIFrameElement>('pv');
+
+  let cfg: StandbyConfig = loadConfig();
+  let pvTimer = 0;
+
+  function save() {
+    saveConfig(cfg);
+    saveMsg.textContent = '已保存 ✓';
+    window.setTimeout(() => (saveMsg.textContent = ''), 1500);
+    window.clearTimeout(pvTimer);
+    pvTimer = window.setTimeout(() => {
+      pv.src = `/tools/standby?embed=1&t=${Date.now()}`;
+    }, 900);
+  }
+
+  const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
+
+  // —— 全局设置 ——
+  function bindGlobal() {
+    input('g-rotate').value = String(cfg.rotateSec);
+    select('g-fade').value = String(cfg.fadeMs);
+    select('g-night').value = cfg.nightMode;
+    input('g-dim').value = String(cfg.dimSec);
+    input('g-accent').value = cfg.accent;
+  }
+  input('g-rotate').addEventListener('change', () => { cfg.rotateSec = clamp(Number(input('g-rotate').value) || 0, 0, 3600); save(); });
+  select('g-fade').addEventListener('change', () => { cfg.fadeMs = Number(select('g-fade').value) || 900; save(); });
+  select('g-night').addEventListener('change', () => { cfg.nightMode = select('g-night').value as StandbyConfig['nightMode']; save(); });
+  input('g-dim').addEventListener('change', () => { cfg.dimSec = clamp(Number(input('g-dim').value) || 0, 0, 3600); save(); });
+  input('g-accent').addEventListener('change', () => { cfg.accent = input('g-accent').value.trim(); save(); });
+
+  // —— 通用模块表单 ——
+  function renderForm(fields: FieldDef[], props: ModuleProps, box: HTMLElement) {
+    for (const f of fields) {
+      const row = document.createElement('label');
+      row.className = 'fld';
+      const title = document.createElement('span');
+      title.textContent = f.label;
+      row.appendChild(title);
+      const val = props[f.key];
+      let ctl: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
+      if (f.type === 'toggle') {
+        ctl = document.createElement('input');
+        (ctl as HTMLInputElement).type = 'checkbox';
+        (ctl as HTMLInputElement).checked = Boolean(val);
+      } else if (f.type === 'textarea') {
+        ctl = document.createElement('textarea');
+        (ctl as HTMLTextAreaElement).rows = 3;
+        (ctl as HTMLTextAreaElement).value = val == null ? '' : String(val);
+        if (f.placeholder) (ctl as HTMLTextAreaElement).placeholder = f.placeholder;
+      } else if (f.type === 'select') {
+        ctl = document.createElement('select');
+        for (const o of f.options || []) {
+          const op = document.createElement('option');
+          op.value = o.value;
+          op.textContent = o.label;
+          ctl.appendChild(op);
+        }
+        (ctl as HTMLSelectElement).value = val == null ? '' : String(val);
+      } else {
+        // text / number / color / date 都用文本框（color 允许留空表示跟随主题）
+        ctl = document.createElement('input');
+        (ctl as HTMLInputElement).type = f.type === 'number' ? 'number' : f.type === 'date' ? 'date' : 'text';
+        (ctl as HTMLInputElement).value = val == null ? '' : String(val);
+        if (f.placeholder) (ctl as HTMLInputElement).placeholder = f.placeholder;
+        if (f.min !== undefined) (ctl as HTMLInputElement).min = String(f.min);
+        if (f.max !== undefined) (ctl as HTMLInputElement).max = String(f.max);
+        if (f.step !== undefined) (ctl as HTMLInputElement).step = String(f.step);
+      }
+      ctl.addEventListener('change', () => {
+        if (f.type === 'toggle') props[f.key] = (ctl as HTMLInputElement).checked;
+        else if (f.type === 'number') props[f.key] = Number((ctl as HTMLInputElement).value) || 0;
+        else props[f.key] = (ctl as HTMLInputElement).value;
+        save();
+      });
+      row.appendChild(ctl);
+      box.appendChild(row);
+    }
+  }
+
+  // —— 槽位模块列表 ——
+  function renderSlot(key: 'left' | 'right') {
+    const box = el<HTMLElement>(`slot-${key}`);
+    box.innerHTML = '';
+    const list = cfg[key];
+    if (!list.length) {
+      box.innerHTML = `<p class="st-tip">空槽位，展示页会显示提示文字。</p>`;
+    }
+    list.forEach((inst, i) => {
+      const mod = getModule(inst.id);
+      const item = document.createElement('div');
+      item.className = 'mod-item';
+      const head = document.createElement('div');
+      head.className = 'mod-head';
+      const name = document.createElement('span');
+      name.className = 'mod-name';
+      name.textContent = mod ? mod.name : inst.id;
+      const ops = document.createElement('span');
+      ops.className = 'mod-ops';
+      const mkOp = (text: string, title: string) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = text;
+        b.title = title;
+        return b;
+      };
+      const up = mkOp('↑', '上移');
+      const dn = mkOp('↓', '下移');
+      const del = mkOp('移除', '从槽位移除');
+      up.addEventListener('click', () => {
+        if (i > 0) { [list[i - 1], list[i]] = [list[i], list[i - 1]]; save(); renderSlot(key); }
+      });
+      dn.addEventListener('click', () => {
+        if (i < list.length - 1) { [list[i + 1], list[i]] = [list[i], list[i + 1]]; save(); renderSlot(key); }
+      });
+      del.addEventListener('click', () => {
+        list.splice(i, 1);
+        save();
+        renderSlot(key);
+      });
+      ops.append(up, dn, del);
+      head.append(name, ops);
+      item.appendChild(head);
+      if (mod) {
+        const formBox = document.createElement('div');
+        formBox.className = 'mod-form';
+        renderForm(mod.form, inst.props, formBox);
+        item.appendChild(formBox);
+      }
+      box.appendChild(item);
+    });
+  }
+
+  function fillAdd(sel: HTMLSelectElement) {
+    sel.innerHTML = MODULES.map((m) => `<option value="${m.id}">${m.name}</option>`).join('');
+  }
+  function bindAdd(key: 'left' | 'right', btnId: string, selId: string) {
+    el<HTMLButtonElement>(btnId).addEventListener('click', () => {
+      const id = select(selId).value;
+      const mod = getModule(id);
+      if (!mod) return;
+      cfg[key].push({ id, props: JSON.parse(JSON.stringify(mod.defaults)) });
+      save();
+      renderSlot(key);
+    });
+  }
+
+  // —— 照片库 ——
+  async function renderPhotos() {
+    const grid = el<HTMLElement>('ph-grid');
+    grid.innerHTML = '';
+    let photos: PhotoRec[] = [];
+    try {
+      photos = await listPhotos();
+    } catch {}
+    el<HTMLElement>('ph-count').textContent = photos.length
+      ? `共 ${photos.length} 张照片，照片幻灯片模块会自动使用`
+      : '还没有照片，上传几张给照片幻灯片模块用';
+    for (const ph of photos) {
+      const cell = document.createElement('div');
+      cell.className = 'ph-cell';
+      const url = URL.createObjectURL(ph.blob);
+      const img = document.createElement('img');
+      img.src = url;
+      img.alt = ph.name;
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'ph-del';
+      del.textContent = '×';
+      del.title = '删除';
+      del.addEventListener('click', async () => {
+        await deletePhoto(ph.id);
+        URL.revokeObjectURL(url);
+        renderPhotos();
+        save();
+      });
+      cell.append(img, del);
+      grid.appendChild(cell);
+    }
+  }
+  input('ph-input').addEventListener('change', async (e) => {
+    const inp = e.target as HTMLInputElement;
+    const files = Array.from(inp.files || []);
+    for (const f of files.slice(0, 50)) {
+      try { await addPhoto(f, f.name); } catch {}
+    }
+    inp.value = '';
+    renderPhotos();
+    save();
+  });
+
+  // —— 导入 / 导出 / 重置 ——
+  el<HTMLButtonElement>('btn-export').addEventListener('click', () => {
+    el<HTMLTextAreaElement>('io-text').value = exportJSON(cfg);
+  });
+  el<HTMLButtonElement>('btn-import').addEventListener('click', () => {
+    const parsed = importJSON(el<HTMLTextAreaElement>('io-text').value);
+    if (!parsed) {
+      window.alert('JSON 解析失败，请检查格式');
+      return;
+    }
+    cfg = parsed;
+    save();
+    bindGlobal();
+    renderSlot('left');
+    renderSlot('right');
+  });
+  el<HTMLButtonElement>('btn-reset').addEventListener('click', () => {
+    if (!window.confirm('恢复默认配置？当前槽位与模块设置会被清空。')) return;
+    cfg = resetConfig();
+    save();
+    bindGlobal();
+    renderSlot('left');
+    renderSlot('right');
+  });
+
+  // —— 初始化 ——
+  bindGlobal();
+  fillAdd(select('add-left'));
+  fillAdd(select('add-right'));
+  bindAdd('left', 'btn-add-left', 'add-left');
+  bindAdd('right', 'btn-add-right', 'add-right');
+  renderSlot('left');
+  renderSlot('right');
+  renderPhotos();
+</script>

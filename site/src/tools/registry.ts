@@ -21,6 +21,7 @@ const featured: ToolMeta[] = [
   { id: 'timestamp', name: '时间戳转换', desc: 'Unix 时间戳与日期互转', category: '开发', icon: 'T', mode: 'client', href: '/tools/timestamp' },
   { id: 'countdown', name: '倒计时', desc: '设定目标时间，实时显示剩余', category: '实用', icon: '◷', mode: 'client', href: '/tools/countdown' },
   { id: 'exact-time', name: '精确时间', desc: '实时时钟、日期与日出日落', category: '实用', icon: '◴', mode: 'client', href: '/tools/exact-time' },
+  { id: 'standby', name: '充电待机', desc: '仿 iPhone 横屏充电待机屏：双槽模块、淡入淡出、夜间模式', category: '实用', icon: '▤', mode: 'client', href: '/tools/standby' },
   { id: 'short-link', name: '短链接', desc: '长链接转短链（需后端）', category: '实用', icon: '↗', mode: 'server', href: '/tools/short-link' },
 ];
 

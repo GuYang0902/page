@@ -1,0 +1,286 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getTool } from '../../tools/registry';
+const tool = getTool('standby')!;
+---
+
+<BaseLayout title={tool.name} description={tool.desc} active="tools">
+  <div class="page-head sb-head">
+    <a href="/tools" class="back-link">← 返回工具</a>
+    <h1>{tool.name}</h1>
+    <p>{tool.desc}</p>
+  </div>
+
+  <div class="sb-stage-wrap">
+    <div id="sb-stage"></div>
+  </div>
+  <p class="sb-note">灵感来自 iPhone 横屏充电时的「待机显示」：左右两个槽位放任意模块，切换全程淡入淡出，夜间自动转红色暗调，无操作自动变暗。照片与配置只保存在你自己的浏览器里。</p>
+</BaseLayout>
+
+<style>
+  .sb-stage-wrap { margin-top: var(--space-6); }
+  #sb-stage {
+    height: min(72vh, 680px);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+  }
+  :global(#sb-stage:fullscreen) {
+    width: 100vw;
+    height: 100vh;
+    border: none;
+    border-radius: 0;
+  }
+  .sb-note {
+    font-size: var(--text-xs);
+    color: var(--color-fg-muted);
+    margin-top: var(--space-4);
+    line-height: 1.6;
+    text-align: center;
+  }
+  /* embed 模式：作为配置页的实时预览，只留舞台 */
+  :global(body.sb-embed .page-head),
+  :global(body.sb-embed .sb-note) { display: none; }
+  :global(body.sb-embed) { margin: 0; }
+  :global(body.sb-embed #sb-stage) {
+    height: 100vh;
+    border: none;
+    border-radius: 0;
+  }
+</style>
+
+<style>
+  /* —— 舞台与模块样式：DOM 由 render.ts 运行时创建，需 :global —— */
+  :global(#sb-stage.sb-root) {
+    --sb-accent: #6ea8ff;
+    --sb-fade: 900ms;
+    position: relative;
+    background: #0a0c12;
+    color: #eef1f7;
+    font-family: var(--font-sans);
+    transition: background 1.5s ease;
+  }
+  :global(#sb-stage.sb-root.night) {
+    background: #1a0b0a;
+    color: #ffb4a8;
+    --sb-accent: #ff6b5e;
+  }
+  :global(.sb-root.dim .sb-grid) { opacity: 0.22; }
+  :global(.sb-root.dim .sb-ctl),
+  :global(.sb-root.dim .sb-hint) { opacity: 0; }
+  :global(.sb-root.dim) { cursor: none; }
+
+  :global(.sb-grid) {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    transition: opacity 1.2s ease;
+  }
+  :global(.sb-slot) { position: relative; overflow: hidden; }
+  :global(.sb-layer) {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity var(--sb-fade) ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  :global(.sb-layer.on) { opacity: 1; }
+  :global(.sb-mod) {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px;
+    gap: 10px;
+  }
+  :global(.sb-empty) { opacity: 0.4; line-height: 2; font-size: 15px; }
+
+  :global(.sb-ctl) {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    display: flex;
+    gap: 8px;
+    z-index: 5;
+    transition: opacity 1s ease;
+  }
+  :global(.sb-btn) {
+    background: rgba(255, 255, 255, 0.08);
+    color: inherit;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 13px;
+    font-family: inherit;
+    cursor: pointer;
+    text-decoration: none;
+    transition: color 0.3s, border-color 0.3s;
+  }
+  :global(.sb-btn:hover) { border-color: var(--sb-accent); color: var(--sb-accent); }
+  :global(.sb-hint) {
+    position: absolute;
+    bottom: 12px;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-size: 12px;
+    opacity: 0.45;
+    transition: opacity 1s ease;
+    pointer-events: none;
+    z-index: 4;
+  }
+
+  @keyframes sb-swap {
+    from { opacity: 0.2; filter: blur(3px); }
+    to { opacity: 1; filter: blur(0); }
+  }
+  :global(.fade-in) { animation: sb-swap 0.9s ease; }
+
+  /* 大时钟 */
+  :global(.m-clock .clk-time) {
+    font-size: min(9rem, 16vw);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+    white-space: nowrap;
+  }
+  :global(.m-clock .clk-ss) { font-size: 0.3em; color: var(--sb-accent); margin-left: 0.08em; }
+  :global(.m-clock .clk-ap) { font-size: 0.25em; opacity: 0.6; margin-left: 0.12em; }
+  :global(.m-clock .clk-date) { font-size: clamp(14px, 2vw, 20px); opacity: 0.85; }
+  :global(.clk-swap) { animation: sb-swap 0.6s ease; }
+
+  /* 照片幻灯片 */
+  :global(.m-photos .ph-stack) { position: absolute; inset: 0; }
+  :global(.ph-layer) {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 1.2s ease;
+  }
+  :global(.ph-layer.on) { opacity: 1; }
+  :global(.ph-layer img) { width: 100%; height: 100%; }
+  :global(.ph-layer.kb img) { animation: sb-kb 16s ease-in-out infinite alternate; }
+  @keyframes sb-kb {
+    from { transform: scale(1); }
+    to { transform: scale(1.08); }
+  }
+  :global(.m-photos .ph-dots) {
+    position: absolute;
+    bottom: 14px;
+    left: 0;
+    right: 0;
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+    z-index: 2;
+  }
+  :global(.m-photos .ph-dots i) {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.3);
+    transition: background 0.4s;
+  }
+  :global(.m-photos .ph-dots i.cur) { background: var(--sb-accent); }
+  :global(.ph-hint) { text-align: center; opacity: 0.6; line-height: 1.9; }
+  :global(.ph-hint-t) { font-size: 17px; }
+  :global(.ph-hint-d) { font-size: 13px; opacity: 0.8; }
+
+  /* 天气 */
+  :global(.m-weather .wx-city) { font-size: 15px; opacity: 0.7; letter-spacing: 0.1em; }
+  :global(.m-weather .wx-now) { display: flex; align-items: center; gap: 12px; }
+  :global(.m-weather .wx-glyph) { font-size: min(4rem, 9vw); }
+  :global(.m-weather .wx-temp) {
+    font-size: min(6.5rem, 12vw);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+  :global(.m-weather .wx-desc) { font-size: 14px; opacity: 0.75; }
+  :global(.m-weather .wx-days) { display: flex; gap: 22px; margin-top: 16px; }
+  :global(.m-weather .wx-day) {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    align-items: center;
+    font-size: 14px;
+  }
+  :global(.m-weather .wx-dl) { opacity: 0.7; font-size: 13px; }
+  :global(.m-weather .wx-dg) { font-size: 18px; }
+  :global(.m-weather .wx-dt) { font-variant-numeric: tabular-nums; opacity: 0.75; font-size: 13px; }
+  :global(.m-weather .wx-loading),
+  :global(.m-weather .wx-err) { opacity: 0.6; line-height: 2; font-size: 15px; }
+  :global(.m-weather .wx-err span) { font-size: 13px; opacity: 0.8; }
+
+  /* 日历 */
+  :global(.m-calendar .cal-big) { font-size: min(5rem, 10vw); font-weight: 500; line-height: 1.1; }
+  :global(.m-calendar .cal-sub) { opacity: 0.75; font-size: 15px; }
+  :global(.m-calendar .cal-bar) {
+    width: min(320px, 60%);
+    height: 4px;
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-top: 16px;
+  }
+  :global(.m-calendar .cal-bar i) {
+    display: block;
+    height: 100%;
+    background: var(--sb-accent);
+    width: 0;
+    transition: width 1.6s ease;
+  }
+  :global(.m-calendar .cal-cap) { font-size: 12px; opacity: 0.6; margin-top: 8px; }
+
+  /* 倒计时 */
+  :global(.m-countdown .cd-label) { font-size: 15px; opacity: 0.7; }
+  :global(.m-countdown .cd-days) {
+    font-size: min(7rem, 13vw);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.05;
+  }
+  :global(.m-countdown .cd-days::after) { content: ' 天'; font-size: 0.3em; opacity: 0.6; }
+  :global(.m-countdown .cd-err) { font-size: 2rem; }
+  :global(.m-countdown .cd-err::after) { content: ''; }
+  :global(.m-countdown .cd-hms) {
+    font-family: var(--font-mono);
+    font-size: min(1.8rem, 4vw);
+    opacity: 0.85;
+    font-variant-numeric: tabular-nums;
+  }
+  :global(.cd-swap) { animation: sb-swap 0.8s ease; }
+
+  /* 一句话 */
+  :global(.m-quote .q-text) {
+    font-size: clamp(18px, 2.6vw, 26px);
+    line-height: 1.7;
+    max-width: 36ch;
+  }
+  :global(.m-quote .q-author) { font-size: 13px; opacity: 0.55; margin-top: 10px; }
+  :global(.q-swap) { animation: sb-swap 1.2s ease; }
+
+  @media (max-width: 720px) {
+    :global(.sb-grid) {
+      grid-template-columns: 1fr;
+      grid-template-rows: 1fr 1fr;
+    }
+    :global(.m-clock .clk-time) { font-size: min(6rem, 20vw); }
+  }
+</style>
+
+<script>
+  import { mountStandby } from '../../tools/standby/render';
+
+  const stage = document.getElementById('sb-stage') as HTMLElement;
+  if (new URLSearchParams(location.search).has('embed')) document.body.classList.add('sb-embed');
+  mountStandby(stage);
+</script>
