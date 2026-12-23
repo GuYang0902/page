@@ -14,13 +14,6 @@ const U = {
   aiEarly: 'https://tech.ifeng.com/c/8z3YddrAwXc',
   itEarly: 'https://m.ithome.com/html/1045432.htm',
   itList: 'https://www.ithome.com/list/2026-12-22.html',
-  sinaZhou: 'https://tags.sina.com.cn/%E5%91%A8%E6%B7%B1',
-  sinaDou: 'https://tags.sina.com.cn/star_douxiao',
-  sinaLiu: 'https://tags.news.sina.com.cn/%E5%88%98%E6%B5%A9%E5%AD%98',
-  jimu: 'https://news.qq.com/rain/a/20261222A0BYU000',
-  wangpai: 'https://www.163.com/dy/article/LEONNF3T0517GPPO.html',
-  yangtse: 'https://www.yangtse.com/news/wy/202612/t20261222_424840.html',
-  tanSongyun: 'https://k.sina.com.cn/article_1744332207_m67f865af03301ln9o.html',
   cctvLianbo: 'https://tv.cctv.com/2026/12/22/VIDE4KM00uiHZGMxkqj5Gq3g261222.shtml',
   cctvLianboQuick: 'https://ysxw.cctv.cn/article.html?toc_style_id=feeds_default&t=1797942042182&item_id=5289725875642779009&channelId=1215',
   cctvMorning: 'https://ysxw.cctv.cn/article.html?toc_style_id=feeds_default&item_id=2681458463845864968&channelId=1119',
@@ -363,64 +356,6 @@ export const day20261222: DayData = {
       ],
     },
     {
-      key: 'ent',
-      lead: {
-        id: 'ent-lead', tags: ['星光大赏', '周深'], hot: true, src: '12/22',
-        title: '星光大赏"提前办春晚"出圈，周深领唱《好运来》带飞全场',
-        body: '12 月 20 日海口举办的腾讯视频星光大赏持续发酵：VIP 之星一口气颁给宋威龙、赵今麦、谭松韵、刘学义、田曦薇、张凌赫、黄景瑜、孟子义、窦骁、刘浩存、刘宇宁等 11 人；压轴环节周深从巨型金蛋出场领唱《好运来》并逐一递麦"抽查"接唱，跑调与笑场被网友戏称"春晚直接在星光大赏办了"，刘浩存的美声高音成为最出圈片段。',
-        takeaway: '《骄阳似我》开播一周年，宋威龙、赵今麦卡点 12:22 发博发物料，成为"售后天花板"讨论焦点。',
-        links: [
-          { label: '新浪娱乐 · 周深与《好运来》', href: U.sinaZhou },
-          { label: '新浪娱乐 · 刘浩存与 VIP 之星', href: U.sinaLiu },
-          { label: '新浪娱乐 · 星光大赏现场', href: U.sinaDou },
-        ],
-      },
-      cards: [
-        {
-          id: 'ent-zhou', tags: ['音乐', '周深'], hot: true, src: '12/22',
-          title: '首张全英文专辑《SHEN》首支单曲《Enough》零点上线',
-          body: '由格莱美年度制作人 Cirkut 担纲，为其首次与中国歌手合作。同日江苏卫视官宣第二波跨年阵容，周深第七次加盟江苏卫视跨年。',
-          meta: '关键词：全英文专辑 · 第七次跨年',
-          links: [
-            { label: '新浪娱乐 · 《Enough》上线', href: U.sinaZhou },
-            { label: '新浪娱乐 · 江苏卫视跨年', href: U.sinaZhou },
-          ],
-        },
-        {
-          id: 'ent-drama', tags: ['剧集', '定档'], hot: true, src: '12/22',
-          title: '《美顺与长生》定档 12 月 28 日，刘浩存、黄轩领衔',
-          body: '李路执导、耿旭红编剧，王鸥、杨立新、萨日娜等特别出演，讲述北大荒知青赵长生与东北姑娘刘美顺在时代变迁中相濡以沫的年代故事，12/28 起湖南卫视、芒果 TV 双平台播出。',
-          meta: '关键词：年代剧 · 先婚后爱',
-          links: [
-            { label: '新浪娱乐 · 定档与阵容', href: U.sinaLiu },
-            { label: '新浪娱乐 · 马苏谈合作', href: U.sinaLiu },
-          ],
-        },
-        {
-          id: 'ent-variety', tags: ['综艺', '跨年'], src: '12/22',
-          title: '沈腾贾玲合体录《王牌》十周年，芒果跨年落地广州南沙',
-          body: '两人以飞行嘉宾身份参与十周年特别期录制，沈腾现场剧透"元旦期间播出"，贾玲瘦身后再度亮相棚内综艺；2026-2027 湖南卫视芒果跨年以"热浪同行"为主题公布四波阵容；谭松韵被拍到现身央视春晚彩排。',
-          meta: '关键词：腾玲合体 · 跨年港',
-          links: [
-            { label: '极目新闻 · 沈腾贾玲', href: U.jimu },
-            { label: '网易娱乐 · 十周年特辑', href: U.wangpai },
-            { label: '扬子晚报 · 芒果跨年阵容', href: U.yangtse },
-            { label: '搜狐娱乐 · 谭松韵春晚彩排', href: U.tanSongyun },
-          ],
-        },
-        {
-          id: 'ent-industry', tags: ['行业', '影视'], src: '12/22',
-          title: '多名百万粉丝吃播账号被禁言，《流浪地球3》官宣 IMAX 特制',
-          body: '主打"超大饭量"的账号因违反社区公约及《反食品浪费法》被抖音、小红书禁言清空内容；《流浪地球3》采用 IMAX 特制拍摄，重要场景将多出至少 26% 画面内容；黄景瑜主演《澳门1999》传 12/27 开机。',
-          meta: '关键词：反食品浪费 · IMAX 特殊画幅',
-          links: [
-            { label: 'IT早报 · 吃播禁言与《流浪地球3》', href: U.itEarly },
-            { label: '新浪娱乐 · 《澳门1999》开机', href: U.sinaDou },
-          ],
-        },
-      ],
-    },
-    {
       key: 'family',
       lead: {
         id: 'fam-lead', tags: ['冬至', '冬季文旅', '亲子'], hot: true, src: '12/22',
@@ -581,18 +516,6 @@ export const day20261222: DayData = {
         { src: 'IT之家', label: '12/22 全天科技快讯列表', href: U.itList },
         { src: 'IT之家', label: 'IT 早报 1222（27 条）', href: U.itEarly },
         { src: '凤凰科技', label: 'AI 早班车：黄仁勋致歉、甲骨文内幕', href: U.aiEarly },
-      ],
-    },
-    {
-      title: '娱乐',
-      items: [
-        { src: '新浪娱乐', label: '周深：《Enough》/ 星光大赏 / 江苏跨年', href: U.sinaZhou },
-        { src: '新浪娱乐', label: '星光大赏 VIP 之星与《骄阳似我》售后', href: U.sinaDou },
-        { src: '新浪娱乐', label: '刘浩存：《美顺与长生》定档、获奖', href: U.sinaLiu },
-        { src: '极目新闻', label: '沈腾贾玲录制《王牌对王牌》', href: U.jimu },
-        { src: '网易娱乐', label: '《王牌》十周年特别期与《转念花开》', href: U.wangpai },
-        { src: '扬子晚报', label: '芒果跨年"跨年港"四波阵容', href: U.yangtse },
-        { src: '搜狐娱乐', label: '谭松韵央视春晚彩排下班', href: U.tanSongyun },
       ],
     },
     {

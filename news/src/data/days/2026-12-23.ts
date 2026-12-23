@@ -37,11 +37,6 @@ const U = {
   maomuMonthly: 'https://maomu.com/github-trending?period=monthly',
   hotrepo: 'https://hotrepo.ai/zh/trending/weekly',
   ribao: 'https://ribao.daweige.host/github?period=daily',
-  hejiong: 'https://tags.sina.com.cn/star_hejiong',
-  mango4: 'https://news.qq.com/rain/a/20261222A0F2AR00',
-  mangoYz: 'https://news.qq.com/rain/a/20261222A0B96C00',
-  iqiyi: 'http://t.cn/R7bjCNG',
-  mali: 'https://tags.sina.com.cn/%E9%A9%AC%E4%B8%BD',
   hljIce: 'https://difang.gmw.cn/hlj/2026-12/21/content_39163846.htm',
   nanjingM: 'https://njcb.xhby.net/pad/con/202612/23/content_1617024.html',
   nanjingJl: 'http://jlwb.njdaily.cn/html/2026-12/23/content_549_295316.htm',
@@ -407,69 +402,6 @@ export const day20261223: DayData = {
       ],
     },
     {
-      key: 'ent',
-      lead: {
-        id: 'ent-lead', tags: ['芒果跨年', '主持阵容'], hot: true, src: '12/23',
-        title: '芒果跨年官宣四波嘉宾与十人主持团：何炅汪涵领衔，谢娜缺席上热搜',
-        body: '2026-2027 湖南卫视芒果 TV 跨年演唱会 12/31 19:30 落地广州南沙"跨年港"实景舞美，四波嘉宾涵盖邓超、大张伟、华晨宇、刘浩存、梁咏琪、毛不易、檀健次、谭松韵、陶喆、杨超越、张凌赫、张靓颖等；主持团为何炅、汪涵、李维嘉回归的十人阵容，谢娜与张杰均不在名单中，"谢娜缺席芒果跨年主持"登上热搜，官方暂未解释缺席原因。',
-        takeaway: '2027 年恰逢湖南卫视上星三十周年，各家卫视跨年阵容"内卷"进入最后冲刺。',
-        links: [
-          { label: '腾讯新闻 · 第四拨嘉宾官宣', href: U.mango4 },
-          { label: '扬子晚报 · 张凌赫等加盟"跨年港"', href: U.mangoYz },
-          { label: '新浪娱乐 · 主持阵容热议', href: U.hejiong },
-        ],
-      },
-      cards: [
-        {
-          id: 'ent-comedy', tags: ['综艺', '沈腾马丽'], hot: true, src: '12/23',
-          title: '《一年一度笑声大会》定档 12/25：沈腾马丽常远"准时见面"',
-          body: '爱奇艺官宣喜剧竞演综艺《一年一度笑声大会》12 月 25 日中午 12 点上线，沈腾、马丽、常远参与；预热物料里两人"一见面就互怼"。同期《拾味人间·烟火见颜》12/23 上线，嘉宾下地赶海、独自完成从食材获取到灶台烹饪的全过程。',
-          meta: '关键词：12/25 上线 · 喜剧竞演 · 沈马同框',
-          links: [
-            { label: '新浪娱乐 · 定档信息', href: U.mali },
-            { label: '爱奇艺 · 综艺上新', href: U.iqiyi },
-          ],
-        },
-        {
-          id: 'ent-gala', tags: ['跨年', '晚会'], src: '12/23',
-          title: '江苏、北京卫视 2027 跨年晚会同步官宣，12/31 19:30 开跑',
-          body: '爱奇艺节目单显示《江苏卫视 2027 跨年晚会》《北京卫视 2027 跨年晚会》均定档 12 月 31 日 19:30 上线，与芒果跨年同晚打擂；安徽卫视《2026 国剧盛典》与《一年一度笑声大会》也即将上线，年末屏幕进入晚会与盛典密集档。',
-          meta: '关键词：12/31 19:30 · 三台打擂 · 国剧盛典',
-          links: [
-            { label: '爱奇艺 · 综艺频道', href: U.iqiyi },
-          ],
-        },
-        {
-          id: 'ent-sports', tags: ['体育', '乒协'], src: '12/23',
-          title: '中国乒协处罚周雨：摔拍辱裁判禁赛 1 年；耐克与杜兰特终止终身合同',
-          body: '全国乒乓球锦标赛男单 1/16 决赛中，周雨两次摔拍并对临场裁判出言不逊，中国乒协 12/22 发布处理决定：1 年内禁止参加中国乒协主办赛事。国际方面，耐克官方宣布与 NBA 巨星杜兰特终止 2023 年签订的终身合同，原因系其参与未来联盟合作违反条款。',
-          meta: '关键词：禁赛 1 年 · 终身合同终结',
-          links: [
-            { label: '腾讯新闻 · 早！12-23', href: U.qqEarly },
-            { label: '东方财富 · 早知天下事（国际版）', href: U.dongxi },
-          ],
-        },
-        {
-          id: 'ent-film', tags: ['影视', '电影市场'], src: '12/23',
-          title: '微博之夜"压轴红毯"旧视频翻红；《流浪地球3》IMAX 特制继续预热',
-          body: '话题#微博之夜压轴红毯战绩可查#下传播的沈腾、马丽、赵丽颖等七位艺人压轴登场视频实为旧红毯片段翻红；贺岁档临近，电影营销物料与二创切片成为热度主引擎，"因为一个片段看了整部电影"的二创模式持续走强。',
-          meta: '关键词：旧料翻红 · 二创切片 · 贺岁档',
-          links: [
-            { label: '新浪娱乐 · 马丽相关快讯', href: U.mali },
-          ],
-        },
-        {
-          id: 'ent-tv', tags: ['剧集', '平台'], src: '12/23',
-          title: '爱奇艺《野火少年》发起百人选拔；B 站跨年阵容延续"最美的夜"',
-          body: '爱奇艺官宣综艺《野火少年》：一位顶流召集人面向全网为一部超级剧集 IP 征集主要演员，100 位少年经 100 天试炼竞演争夺 7 个演出名额；各大平台年末内容储备从晚会延伸到"选秀+剧集"联动的新玩法。',
-          meta: '关键词：100 选 7 · 选秀联动 · 剧集 IP',
-          links: [
-            { label: '爱奇艺 · 综艺频道', href: U.iqiyi },
-          ],
-        },
-      ],
-    },
-    {
       key: 'family',
       lead: {
         id: 'fam-lead', tags: ['冰雪季', '北京', '亲子'], hot: true, src: '12/23',
@@ -635,16 +567,6 @@ export const day20261223: DayData = {
         { src: 'IT之家', label: 'iOS 27.4 修订版 Beta 1', href: U.ios274 },
         { src: 'IT之家', label: '无锡昇腾 950DT 算力集群上线', href: U.wuxiAscend },
         { src: 'IT之家', label: '马斯克回顾特斯拉与 SpaceX 年度成果', href: U.muskReview },
-      ],
-    },
-    {
-      title: '娱乐',
-      items: [
-        { src: '新浪娱乐', label: '芒果跨年主持阵容与谢娜话题', href: U.hejiong },
-        { src: '腾讯新闻', label: '芒果跨年第四拨嘉宾官宣', href: U.mango4 },
-        { src: '扬子晚报', label: '张凌赫等加盟"跨年港"', href: U.mangoYz },
-        { src: '新浪娱乐', label: '沈腾马丽 / 笑声大会动态', href: U.mali },
-        { src: '爱奇艺', label: '综艺上新：跨年晚会 / 笑声大会', href: U.iqiyi },
       ],
     },
     {

@@ -39,12 +39,7 @@ export const SECTIONS: SectionMeta[] = [
     light: ['#d97706', '#fff5e6'], dark: ['#fbbf24', '#3b2b17'],
   },
   {
-    key: 'ent', num: '06', title: '娱乐模块', en: 'Entertainment',
-    desc: '星光大赏余温未散，跨年档陆续开篇，新剧定档与音乐发行集中官宣。',
-    light: ['#9333ea', '#f6efff'], dark: ['#d8b4fe', '#2f1f45'],
-  },
-  {
-    key: 'family', num: '07', title: '亲子旅行', en: 'Family & Travel',
+    key: 'family', num: '06', title: '亲子旅行', en: 'Family & Travel',
     desc: '冬日文旅、亲子研学与适合带娃出行的目的地，周末就有去处。',
     light: ['#d9468f', '#fff0f7'], dark: ['#f9a8d4', '#3b1f32'],
   },

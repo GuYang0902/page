@@ -15,7 +15,6 @@
 | `finance` | 财经 | 宏观（LPR/央行/美股）、A股、大宗，头条 + 4~5 卡片 |
 | `news` | 时事 | 国内时政要闻优先（新闻联播、新华社），头条 + 4~5 卡片 |
 | `tech` | 科技 | 数码/芯片/汽车/航天，头条 + 4~5 卡片 |
-| `ent` | 娱乐 | 影视、音乐、综艺、行业动态，头条 + 4~5 卡片 |
 | `family` | 亲子旅行 | 冬季/节假日文旅、亲子研学、遛娃攻略，头条 + 4~5 卡片 |
 | `omt` | One More Thing | 1 条有趣/离谱/耐人寻味的科技轶事，含 3 个彩蛋 |
 
@@ -44,7 +43,7 @@
 ### 3. 精编成数据文件
 
 参照 `src/data/types.ts` 的 `DayData` 接口和 `src/data/days/2026-12-22.ts` 的结构文风：- 文件顶部 `import type { DayData } from '../types';`，先定义 `const U = { ... }` 链接映射对象（每条链接一个 key），再 `export const dayYYYYMMDD: DayData = { ... }`。
-- 必填字段：`date`（YYYY-MM-DD）、`weekday`（星期X）、`label`、`summary`（一段话速览）、`keywords`（4 个关键词 tag）、`sections`（7 个板块）、`omt`（含 title/sub/paragraphs/timeline/eggs×3/links/footLeft/footRight）、`stats`（4 个数字亮点）、`sources`（按板块分组的来源索引，含 One More Thing 与「其他当日收录」）、`note`（信息截止时间 + 免责声明，仿照 2026-12-22 的写法）。
+- 必填字段：`date`（YYYY-MM-DD）、`weekday`（星期X）、`label`、`summary`（一段话速览）、`keywords`（4 个关键词 tag）、`sections`（6 个板块）、`omt`（含 title/sub/paragraphs/timeline/eggs×3/links/footLeft/footRight）、`stats`（4 个数字亮点）、`sources`（按板块分组的来源索引，含 One More Thing 与「其他当日收录」）、`note`（信息截止时间 + 免责声明，仿照 2026-12-22 的写法）。
 - `src` 字段统一为 `MM/DD` 格式；`hot: true` 标记当板块最重磅条目；卡片 `id` 用 `板块缩写-主题` 命名。
 
 ### 4. 构建并部署
