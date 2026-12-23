@@ -36,28 +36,28 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
       </section>
 
       <section class="card st-card">
+        <h2>左槽模块 <span class="st-sub">按顺序轮换显示</span></h2>
+        <div id="slot-left"></div>
+        <div class="add-row">
+          <select id="add-left"></select>
+          <button type="button" class="mini-btn" id="btn-add-left">＋ 添加</button>
+        </div>
+      </section>
+
+      <section class="card st-card">
+        <h2>右槽模块 <span class="st-sub">按顺序轮换显示</span></h2>
+        <div id="slot-right"></div>
+        <div class="add-row">
+          <select id="add-right"></select>
+          <button type="button" class="mini-btn" id="btn-add-right">＋ 添加</button>
+        </div>
+      </section>
+
+      <section class="card st-card">
         <h2>照片库 <span class="st-sub">存浏览器 IndexedDB，不上传服务器</span></h2>
         <input type="file" id="ph-input" accept="image/*" multiple class="ph-file" />
         <div id="ph-grid" class="ph-grid"></div>
         <p class="st-tip" id="ph-count"></p>
-      </section>
-
-      <section class="card st-card">
-        <h2>左槽模块</h2>
-        <div id="slot-left"></div>
-        <div class="add-row">
-          <select id="add-left"></select>
-          <button type="button" class="mini-btn" id="btn-add-left">添加到左槽</button>
-        </div>
-      </section>
-
-      <section class="card st-card">
-        <h2>右槽模块</h2>
-        <div id="slot-right"></div>
-        <div class="add-row">
-          <select id="add-right"></select>
-          <button type="button" class="mini-btn" id="btn-add-right">添加到右槽</button>
-        </div>
       </section>
 
       <section class="card st-card">
@@ -66,15 +66,18 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
         <div class="cfg-actions">
           <button type="button" class="mini-btn" id="btn-export">导出</button>
           <button type="button" class="mini-btn" id="btn-import">导入</button>
-          <button type="button" class="mini-btn" id="btn-reset">恢复默认</button>
+          <button type="button" class="mini-btn danger" id="btn-reset">恢复默认</button>
         </div>
       </section>
     </div>
 
     <div class="st-col st-preview">
-      <p class="preview-label">实时预览（保存后自动刷新）</p>
+      <div class="pv-head">
+        <span class="preview-label">实时预览 · 保存后自动刷新</span>
+        <a href="/tools/standby" target="_blank" class="mini-btn">打开展示页 ↗</a>
+      </div>
       <iframe id="pv" title="预览" src="/tools/standby?embed=1"></iframe>
-      <p class="st-tip"><a href="/tools/standby" target="_blank">打开全屏展示页 ↗</a> · 建议 F 键全屏后横屏摆放</p>
+      <p class="st-tip">展示页建议 F 键全屏后横屏摆放，效果等同 iPhone 待机显示。</p>
     </div>
   </div>
   <p class="save-msg" id="save-msg"></p>
@@ -83,89 +86,196 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 <style>
   .st-layout {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
     gap: var(--space-6);
     margin-top: var(--space-6);
     align-items: start;
   }
-  .st-card { padding: var(--space-5); margin-bottom: var(--space-5); }
-  .st-card h2 { font-size: var(--text-base); margin-bottom: var(--space-4); }
-  .st-sub { font-size: var(--text-xs); color: var(--color-fg-muted); font-weight: 400; }
-  .frm { display: flex; flex-direction: column; gap: var(--space-3); }
-  .frm label {
-    display: flex; flex-direction: column; gap: 6px;
-    font-size: var(--text-sm); color: var(--color-fg-muted);
+  .st-card {
+    padding: 22px 24px;
+    margin-bottom: 20px;
   }
-  .frm input, .frm select, #io-text, .add-row select {
+  .st-card h2 {
+    font-size: 15px;
+    font-weight: 500;
+    margin: 0 0 16px;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+  .st-sub { font-size: 12px; color: var(--color-fg-muted); font-weight: 400; }
+
+  /* 统一输入控件 */
+  .frm input,
+  .frm select,
+  .mod-form input,
+  .mod-form select,
+  .mod-form textarea,
+  #io-text,
+  .add-row select {
     background: var(--color-bg-elev);
     color: var(--color-fg);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
-    padding: 8px 10px;
-    font-size: var(--text-sm);
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 13px;
     font-family: inherit;
+    width: 100%;
+    box-sizing: border-box;
+    transition: border-color 0.2s;
   }
-  .frm input:focus, .frm select:focus { outline: none; border-color: var(--color-accent); }
-  .ph-file { font-size: var(--text-sm); margin-bottom: var(--space-3); }
-  .ph-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
-  .ph-cell { position: relative; aspect-ratio: 1; border-radius: var(--radius-sm); overflow: hidden; border: 1px solid var(--color-border); }
-  .ph-cell img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .ph-del {
-    position: absolute; top: 4px; right: 4px;
-    width: 22px; height: 22px; border-radius: 50%;
-    background: rgba(0,0,0,.55); color: #fff;
-    border: none; cursor: pointer; font-size: 13px; line-height: 1;
+  .frm input:focus,
+  .frm select:focus,
+  .mod-form input:focus,
+  .mod-form select:focus,
+  .mod-form textarea:focus,
+  #io-text:focus,
+  .add-row select:focus {
+    outline: none;
+    border-color: var(--color-accent);
   }
-  .mod-item { border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: var(--space-3); margin-bottom: var(--space-3); }
-  .mod-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-2); }
-  .mod-name { font-size: var(--text-sm); font-weight: 500; }
+  .mod-form textarea { resize: vertical; line-height: 1.6; }
+  #io-text { width: 100%; resize: vertical; font-family: var(--font-mono); font-size: 12px; line-height: 1.7; }
+
+  /* 全局设置：双列栅格 */
+  .frm {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 14px 16px;
+  }
+  .frm label,
+  .mod-form .fld {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--color-fg-muted);
+  }
+
+  /* 模块项 */
+  .mod-item {
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    padding: 14px 16px 16px;
+    margin-bottom: 12px;
+  }
+  .mod-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .mod-name { font-size: 13px; font-weight: 500; }
   .mod-ops { display: flex; gap: 6px; }
   .mod-ops button {
-    background: transparent; color: var(--color-fg-muted);
-    border: 1px solid var(--color-border); border-radius: var(--radius-sm);
-    padding: 3px 8px; font-size: var(--text-xs); cursor: pointer; font-family: inherit;
+    background: transparent;
+    color: var(--color-fg-muted);
+    border: 1px solid var(--color-border);
+    border-radius: 6px;
+    padding: 4px 9px;
+    font-size: 12px;
+    font-family: inherit;
+    cursor: pointer;
+    line-height: 1.4;
   }
   .mod-ops button:hover { color: var(--color-accent); border-color: var(--color-accent); }
-  .mod-form { display: flex; flex-direction: column; gap: var(--space-2); }
-  .mod-form label.fld {
-    display: flex; flex-direction: column; gap: 4px;
-    font-size: var(--text-xs); color: var(--color-fg-muted);
+  .mod-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 10px 14px;
   }
-  .mod-form input, .mod-form select, .mod-form textarea {
-    background: var(--color-bg-elev); color: var(--color-fg);
-    border: 1px solid var(--color-border); border-radius: var(--radius-sm);
-    padding: 6px 8px; font-size: var(--text-sm); font-family: inherit;
+  .st-tip { font-size: 12px; color: var(--color-fg-muted); margin: 8px 0 0; line-height: 1.6; }
+
+  /* 照片库 */
+  .ph-file { font-size: 13px; margin-bottom: 14px; width: auto; }
+  .ph-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    gap: 10px;
   }
-  .mod-form textarea { resize: vertical; }
-  .add-row { display: flex; gap: var(--space-2); margin-top: var(--space-3); }
+  .ph-cell {
+    position: relative;
+    aspect-ratio: 1;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+  }
+  .ph-cell img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .ph-del {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.55);
+    color: #fff;
+    border: none;
+    cursor: pointer;
+    font-size: 14px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .ph-del:hover { background: rgba(0, 0, 0, 0.75); }
+
+  /* 添加模块行 */
+  .add-row { display: flex; gap: 10px; margin-top: 14px; }
   .add-row select { flex: 1; }
+
+  /* 按钮 */
   .mini-btn {
-    background: transparent; color: var(--color-fg-muted);
-    border: 1px solid var(--color-border); border-radius: var(--radius-sm);
-    padding: 8px 12px; font-size: var(--text-sm); cursor: pointer; font-family: inherit;
+    background: transparent;
+    color: var(--color-fg-muted);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    padding: 9px 14px;
+    font-size: 13px;
+    font-family: inherit;
+    cursor: pointer;
     white-space: nowrap;
+    text-decoration: none;
+    transition: color 0.2s, border-color 0.2s;
   }
   .mini-btn:hover { color: var(--color-accent); border-color: var(--color-accent); }
-  .cfg-actions { display: flex; gap: var(--space-2); margin-top: var(--space-3); flex-wrap: wrap; }
-  #io-text { width: 100%; resize: vertical; font-family: var(--font-mono); }
-  .st-preview { position: sticky; top: 72px; }
-  .preview-label { font-size: var(--text-sm); color: var(--color-fg-muted); margin-bottom: var(--space-2); }
+  .mini-btn.danger:hover { color: var(--status-danger, #d92d20); border-color: var(--status-danger, #d92d20); }
+  .cfg-actions { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+
+  /* 右侧预览 */
+  .st-preview { position: sticky; top: 80px; }
+  .pv-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .preview-label { font-size: 13px; color: var(--color-fg-muted); }
   #pv {
-    width: 100%; height: 480px;
-    border: 1px solid var(--color-border); border-radius: var(--radius-lg);
+    width: 100%;
+    height: 540px;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
     background: #0a0c12;
   }
-  .st-tip { font-size: var(--text-xs); color: var(--color-fg-muted); margin-top: var(--space-2); line-height: 1.6; }
-  .st-tip a { color: var(--color-accent); }
-  .save-msg { text-align: center; font-size: var(--text-sm); color: var(--color-accent); min-height: 1.4em; margin-top: var(--space-4); }
+  .save-msg {
+    text-align: center;
+    font-size: 13px;
+    color: var(--color-accent);
+    min-height: 1.4em;
+    margin-top: var(--space-4);
+  }
+
   @media (max-width: 960px) {
     .st-layout { grid-template-columns: 1fr; }
     .st-preview { position: static; }
+    #pv { height: 420px; }
   }
 </style>
 
 <script>
-  import { loadConfig, saveConfig, resetConfig, exportJSON, importJSON, DEFAULT_CONFIG, type StandbyConfig } from '../../../tools/standby/config';
+  import { loadConfig, saveConfig, resetConfig, exportJSON, importJSON, type StandbyConfig } from '../../../tools/standby/config';
   import { MODULES, getModule } from '../../../tools/standby/modules/registry';
   import { addPhoto, listPhotos, deletePhoto, type PhotoRec } from '../../../tools/standby/photoStore';
   import type { FieldDef, ModuleProps } from '../../../tools/standby/types';
@@ -270,7 +380,7 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
       head.className = 'mod-head';
       const name = document.createElement('span');
       name.className = 'mod-name';
-      name.textContent = mod ? mod.name : inst.id;
+      name.textContent = `${i + 1}. ${mod ? mod.name : inst.id}`;
       const ops = document.createElement('span');
       ops.className = 'mod-ops';
       const mkOp = (text: string, title: string) => {
