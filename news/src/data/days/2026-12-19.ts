@@ -273,7 +273,7 @@ export const day20261219: DayData = {
     ],
     links: [{ label: '央视网 · 国内联播快讯 12/19', href: U.dom19 }],
     footLeft: '来源：央视《新闻联播》 / IT之家 · 12/19',
-    footRight: '"走得再远，回家都要先隔离检疫， welcome home"',
+    footRight: '"走得再远，回家都要先报个平安"',
   },
   stats: [
     { value: '2 万亿美元', label: 'Anthropic 市值创新高' },
