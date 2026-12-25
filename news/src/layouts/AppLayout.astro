@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import Sidebar from '../components/Sidebar.astro';
 import SearchOverlay from '../components/SearchOverlay.astro';
+import Beian from '../components/Beian.astro';
 import { SECTIONS, sectionStyles } from '../data/sections';
 
 interface Props {
@@ -41,6 +42,7 @@ const { title, currentDate, description = '每日热点资讯汇总 · 按日期
       <Sidebar currentDate={currentDate} />
       <main class="content">
         <slot />
+        <Beian />
       </main>
     </div>
 
