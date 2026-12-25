@@ -1,168 +1,172 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { tools } from '../tools/registry';
+import '../styles/hub.css';
+import { HUB_CATEGORIES, ALL_HUB_ITEMS, AI_SEARCH_TARGETS } from '../data/hub';
 
-const BLOG_URL = 'https://blog.guyang.site';
-
-// 板块入口：首页宫格的唯一数据源，新增板块在这里加一条
-const sections = [
-  { href: BLOG_URL, eyebrow: 'Writing', title: '博客', desc: '文章、作品与相册，都在博客站。', icon: '✍', external: true },
-  { href: '/tools', eyebrow: 'Tools', title: '工具', desc: '十几个常用的在线小工具，全部本地运行。', icon: '⚒' },
-  { href: '/about', eyebrow: 'About', title: '关于', desc: '我是谁，这个站点是怎么构成的。', icon: '○' },
-];
+const payload = JSON.stringify({
+  categories: HUB_CATEGORIES.map(({ key, title, en, desc, icon, accent, items }) => ({
+    key, title, en, desc, icon, accent, items,
+  })),
+  aiTargets: AI_SEARCH_TARGETS,
+}).replace(/</g, '\\u003c');
 ---
 
-<BaseLayout title="首页" active="home" description="个人主页、在线工具与独立博客">
-  <section class="hero">
-    <h1>你好，这是我的站点</h1>
-    <p>
-      放几个常用的工具，写点想明白的事。
-      全静态、无追踪、打开即用。
-    </p>
-    <div class="hero-actions">
-      <a href={BLOG_URL} class="btn btn-primary" target="_self">去博客看看 ↗</a>
-      <a href="/tools" class="btn">用工具 →</a>
+<BaseLayout
+  title="AI 聚合导航"
+  description="把整个互联网装进一个指令框：AI、开发、资讯、科学、在线工具与效率灵感，一站直达。"
+  active="home"
+  wide
+>
+  <div class="hb-root" id="hbRoot">
+    <div class="hb-bg" aria-hidden="true">
+      <div class="hb-orb a"></div>
+      <div class="hb-orb b"></div>
+      <div class="hb-orb c"></div>
     </div>
-  </section>
 
-  <section class="section">
-    <div class="section-head">
-      <div>
-        <div class="eyebrow">SECTIONS</div>
-        <h2>这个站点的几个角落</h2>
-      </div>
-    </div>
-    <div class="section-grid">
-      {sections.map((s) => (
-        <a href={s.href} class="section-card" {...(s.external ? { target: '_blank', rel: 'noopener' } : {})}>
-          <span class="card-icon" aria-hidden="true">{s.icon}</span>
-          <span class="card-eyebrow">{s.eyebrow}</span>
-          <span class="card-title">{s.title}{s.external ? ' ↗' : ''}</span>
-          <span class="card-desc">{s.desc}</span>
-        </a>
-      ))}
-    </div>
-  </section>
+    <div class="hb-inner">
+      <section class="hb-hero">
+        <div class="hb-badge"><i></i> AI CURATED · PERSONAL HUB</div>
+        <h1 class="hb-title">把整个互联网，装进一个指令框</h1>
+        <p class="hb-sub">
+          精选 {ALL_HUB_ITEMS.length} 个站点 · {HUB_CATEGORIES.length} 大分类，覆盖 AI、开发、技术资讯、科学探索、在线工具与 Link in Bio。
+          一个链接承载我的全部入口，输入关键词即时检索，或直接把问题交给 AI。
+        </p>
+        <div class="hb-meta">
+          <span id="hbClock">--:--:--</span>
+          <span id="hbGreeting">你好</span>
+          <span>{ALL_HUB_ITEMS.length} 个精选站点</span>
+          <span>{HUB_CATEGORIES.length} 个分类</span>
+          <span>本地收藏 · 无需登录</span>
+        </div>
+      </section>
 
-  <section class="section">
-    <div class="section-head">
-      <div>
-        <div class="eyebrow">POPULAR</div>
-        <h2>常用工具</h2>
+      <div class="hb-cmd">
+        <div class="hb-cmdbox">
+          <span class="hb-cmd-icon" aria-hidden="true">✦</span>
+          <input
+            id="hbInput"
+            class="hb-input"
+            type="text"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="搜索站点、输入 >ai 切换分类，或直接粘贴网址…"
+            aria-label="智能搜索"
+          />
+          <button id="hbClear" class="hb-clear" type="button" title="清空">×</button>
+          <span class="hb-kbd">⌘ K</span>
+        </div>
+        <div id="hbSuggest" class="hb-suggest" role="listbox"></div>
       </div>
-      <a href="/tools" class="more-link">全部工具 →</a>
+
+      <div id="hbAiBar" class="hb-ai-bar"></div>
+
+      <div class="hb-quick">
+        <button type="button" data-quick="shuffle">✦ 换一批推荐</button>
+        <button type="button" data-quick="random">◈ 随机逛逛</button>
+        <button type="button" data-quick="stars">★ 只看收藏</button>
+        <button type="button" data-quick="add">＋ 添加网址</button>
+      </div>
+
+      <section class="hb-section" id="hbRecoSection" style="display:none">
+        <div class="hb-head">
+          <div class="hb-head-l">
+            <div class="hb-head-ico" style="background:linear-gradient(135deg,#7c5cff,#22d3ee)">✦</div>
+            <div>
+              <div class="hb-head-en">AI PICKS FOR YOU</div>
+              <h2>此刻推荐</h2>
+              <p class="hb-head-desc" id="hbRecoDesc">结合时段、热度与你的收藏智能挑选</p>
+            </div>
+          </div>
+          <span class="hb-count" id="hbRecoCount"></span>
+        </div>
+        <div class="hb-grid" id="hbRecoGrid"></div>
+      </section>
+
+      <section class="hb-section" id="hbRecentSection" style="display:none">
+        <div class="hb-head">
+          <div class="hb-head-l">
+            <div class="hb-head-ico" style="background:linear-gradient(135deg,#0ea5e9,#34d399)">↺</div>
+            <div>
+              <div class="hb-head-en">RECENTLY VISITED</div>
+              <h2>最近访问</h2>
+            </div>
+          </div>
+        </div>
+        <div class="hb-recent" id="hbRecent"></div>
+      </section>
+
+      <section class="hb-section" id="hbCatalog">
+        <div class="hb-cats" id="hbCats"></div>
+        <div class="hb-toolbar">
+          <div class="hb-tools-l">
+            <button type="button" class="hb-btn" id="hbViewBtn" title="切换网格 / 列表">▦ 网格</button>
+            <select id="hbSort" class="hb-select" aria-label="排序">
+              <option value="default">默认排序</option>
+              <option value="hot">按热度</option>
+              <option value="name">按名称</option>
+            </select>
+            <button type="button" class="hb-btn" id="hbStarBtn">★ 收藏</button>
+          </div>
+          <div class="hb-tools-r">
+            <button type="button" class="hb-btn" id="hbExportBtn">↓ 导出</button>
+            <button type="button" class="hb-btn" id="hbImportBtn">↑ 导入</button>
+            <button type="button" class="hb-btn primary" id="hbAddBtn">＋ 添加网址</button>
+            <input type="file" id="hbFile" accept="application/json,.json" hidden />
+          </div>
+        </div>
+        <div id="hbGroups"></div>
+      </section>
+
+      <footer class="hb-credits">
+        <div>
+          素材来源：
+          <a href="https://catonmat.net" target="_blank" rel="noopener">catonmat.net</a> ·
+          <a href="https://devurls.com" target="_blank" rel="noopener">DevURLs</a> ·
+          <a href="https://techurls.com" target="_blank" rel="noopener">TechURLs</a> ·
+          <a href="https://sciurls.com" target="_blank" rel="noopener">SciURLs</a> ·
+          <a href="https://zhuanlan.zhihu.com/p/2019869318213547284" target="_blank" rel="noopener">知乎 Link in Bio 清单</a>
+          及公开资料整理
+        </div>
+        <div>收藏与自定义站点仅存在本机浏览器 · <kbd>/</kbd> 或 <kbd>⌘K</kbd> 唤起搜索</div>
+      </footer>
     </div>
-    <div class="tool-grid">
-      {tools.slice(0, 3).map((tool) => (
-        <a href={tool.href} class="tool-card">
-          <div class="tool-icon">{tool.icon}</div>
-          <div class="tool-name">{tool.name}</div>
-          <div class="tool-desc">{tool.desc}</div>
-        </a>
-      ))}
+  </div>
+
+  <div class="hb-modal" id="hbModal" role="dialog" aria-modal="true" aria-labelledby="hbModalTitle">
+    <div class="hb-dialog">
+      <h3 id="hbModalTitle">添加我的网址</h3>
+      <p>保存到当前浏览器，可导出备份；不会上传到服务器。</p>
+      <form id="hbForm">
+        <div class="hb-field">
+          <label for="hbFName">名称 *</label>
+          <input id="hbFName" required maxlength="40" placeholder="例如：我的文档站" />
+        </div>
+        <div class="hb-field">
+          <label for="hbFUrl">网址 *</label>
+          <input id="hbFUrl" required placeholder="https://example.com" />
+        </div>
+        <div class="hb-field">
+          <label for="hbFDesc">一句话描述</label>
+          <input id="hbFDesc" maxlength="100" placeholder="这个站点是做什么的" />
+        </div>
+        <div class="hb-field">
+          <label for="hbFCat">放进分类</label>
+          <select id="hbFCat">
+            {HUB_CATEGORIES.map((c) => <option value={c.key}>{c.title}</option>)}
+          </select>
+        </div>
+        <div class="hb-dialog-foot">
+          <button type="button" class="hb-btn" id="hbCancel">取消</button>
+          <button type="submit" class="hb-btn primary">保存</button>
+        </div>
+      </form>
     </div>
-  </section>
+  </div>
+
+  <div class="hb-toast" id="hbToast"></div>
+  <script type="application/json" id="hbData" set:html={payload} />
+  <script>
+    import '../scripts/hub';
+  </script>
 </BaseLayout>
-
-<style>
-  .hero {
-    padding: var(--space-12) 0 var(--space-8);
-  }
-  .hero h1 {
-    font-size: clamp(1.8rem, 4vw, 2.4rem);
-    margin: 0 0 var(--space-3);
-    letter-spacing: -0.02em;
-  }
-  .hero p {
-    color: var(--color-fg-muted);
-    max-width: 620px;
-    font-size: var(--text-lg);
-    line-height: 1.7;
-    margin: 0 0 var(--space-6);
-  }
-  .hero-actions {
-    display: flex;
-    gap: var(--space-4);
-    flex-wrap: wrap;
-  }
-  .btn {
-    display: inline-block;
-    padding: 10px 22px;
-    border-radius: var(--radius-full);
-    border: 1px solid var(--color-border);
-    color: var(--color-fg);
-    font-size: var(--text-sm);
-    font-weight: 500;
-    transition: transform var(--motion-fast), border-color var(--motion-fast);
-  }
-  .btn:hover { transform: translateY(-1px); border-color: var(--color-accent); }
-  .btn-primary {
-    background: var(--color-accent);
-    border-color: var(--color-accent);
-    color: #fff;
-  }
-
-  .section { margin-bottom: var(--space-12); }
-  .section-head {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: var(--space-4);
-    flex-wrap: wrap;
-    margin-bottom: var(--space-6);
-  }
-  .eyebrow {
-    font-family: var(--font-mono);
-    font-size: 11px;
-    letter-spacing: 0.22em;
-    color: var(--color-accent);
-    margin-bottom: 4px;
-  }
-  .section-head h2 {
-    margin: 0;
-    font-size: var(--text-lg);
-    font-weight: 600;
-    letter-spacing: -0.015em;
-  }
-  .more-link { font-size: var(--text-sm); }
-
-  .section-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-    gap: var(--space-4);
-  }
-  .section-card {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    padding: var(--space-6);
-    background: var(--color-bg-elev);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    box-shadow: var(--shadow-card);
-    transition: transform var(--motion-fast), border-color var(--motion-fast);
-  }
-  .section-card:hover { transform: translateY(-2px); border-color: var(--color-accent); }
-  .card-icon {
-    font-size: 18px;
-    color: var(--color-accent);
-    margin-bottom: var(--space-2);
-  }
-  .card-eyebrow {
-    font-family: var(--font-mono);
-    font-size: 10px;
-    letter-spacing: 0.2em;
-    color: var(--color-fg-muted);
-    text-transform: uppercase;
-  }
-  .card-title {
-    font-size: var(--text-base);
-    font-weight: 600;
-    color: var(--color-fg);
-  }
-  .card-desc {
-    font-size: var(--text-sm);
-    color: var(--color-fg-muted);
-    line-height: 1.6;
-  }
-</style>

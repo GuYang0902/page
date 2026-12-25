@@ -7,8 +7,9 @@ interface Props {
   title: string;
   description?: string;
   active?: 'home' | 'tools' | 'about';
+  wide?: boolean;
 }
-const { title, description = '个人主页与在线工具', active } = Astro.props;
+const { title, description = '个人主页与在线工具', active, wide = false } = Astro.props;
 const fullTitle = title === '首页' ? title : `${title} · 我的站点`;
 ---
 
@@ -33,7 +34,7 @@ const fullTitle = title === '首页' ? title : `${title} · 我的站点`;
   </head>
   <body>
     <Nav active={active} />
-    <main class="container">
+    <main class:list={['container', { wide }]}>
       <slot />
     </main>
     <Footer />
