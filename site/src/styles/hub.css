@@ -481,7 +481,7 @@ body:has(.hb-root) .theme-toggle {
   color: var(--hb-muted); background: var(--hb-panel);
 }
 .hb-credits {
-  margin-top: 60px; padding-top: 24px;
+  margin-top: 28px; padding-top: 16px;
   border-top: 1px solid var(--hb-border);
   display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
   font-size: 12px; color: var(--hb-subtle);

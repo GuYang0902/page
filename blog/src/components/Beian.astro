@@ -1,5 +1,5 @@
 ---
-// 备案信息：统一读取 mysite/beian.json，改一处三站同时生效
+// 备案信息：统一读取 mysite/beian.json，改一处三站同时生效；行内展示，与站点信息同一行
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
@@ -16,22 +16,16 @@ const config: BeianConfig = JSON.parse(
 ---
 
 {config.icp && (
-  <p class="beian">
-    <a href={config.icpUrl} target="_blank" rel="noopener noreferrer">{config.icp}</a>
-    {config.police && (
-      <>
-        <span class="beian-sep"> · </span>
-        <a href={config.policeUrl || 'https://beian.mps.gov.cn/'} target="_blank" rel="noopener noreferrer">{config.police}</a>
-      </>
-    )}
-  </p>
+  <span class="beian"><span aria-hidden="true"> · </span><a href={config.icpUrl} target="_blank" rel="noopener noreferrer">{config.icp}</a>{config.police && (
+    <><span aria-hidden="true"> · </span><a href={config.policeUrl || 'https://beian.mps.gov.cn/'} target="_blank" rel="noopener noreferrer">{config.police}</a></>
+  )}</span>
 )}
 
 <style>
   .beian {
-    margin-top: 6px;
-    font-size: var(--text-xs);
-    color: var(--color-fg-muted);
+    font-size: inherit;
+    color: inherit;
+    white-space: nowrap;
   }
   .beian a {
     color: inherit;
