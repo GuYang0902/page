@@ -76,11 +76,22 @@ const links = [
 </script>
 
 <style>
+  .site-header .container {
+    flex-wrap: nowrap;
+    min-width: 0;
+  }
   .brand {
     display: inline-flex;
     align-items: center;
     gap: 8px;
     white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .nav-links a,
+  .nav-links .theme-toggle,
+  .ext-link {
+    white-space: nowrap;
+    flex-shrink: 0;
   }
   .brand-mark {
     font-size: 14px;
