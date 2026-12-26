@@ -32,6 +32,7 @@ if (dataEl) {
 
   const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T | null;
   const input = $<HTMLInputElement>('hbInput');
+  if (input && window.innerWidth <= 720) input.placeholder = '搜索站点、>ai 或粘贴网址…';
   const suggest = $('hbSuggest');
   const aiBar = $('hbAiBar');
   const catsEl = $('hbCats');
