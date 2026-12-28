@@ -210,12 +210,32 @@ a:hover { color: var(--color-accent-hover); }
   font-family: var(--font-mono);
   font-size: 0.9em;
 }
+/* 代码块：覆盖 Shiki 默认 github-dark 内联配色，跟随站点明暗主题；手机端长行自动换行不裁切 */
 .prose pre {
-  background: var(--color-code-bg);
-  padding: var(--space-4);
+  background: var(--color-code-bg) !important;
+  color: var(--color-fg) !important;
+  border: 1px solid var(--color-border);
+  padding: 14px 16px;
+  margin: var(--space-4) 0;
   border-radius: var(--radius-md);
   overflow-x: auto;
+  font-size: 13px;
+  line-height: 1.7;
 }
+.prose pre code {
+  display: block;
+  background: transparent !important;
+  color: inherit !important;
+  padding: 0;
+  border-radius: 0;
+  font-size: inherit;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+.prose pre code .line { display: block; }
+.prose pre code span,
+.prose pre code span span { color: inherit !important; }
 .prose img { max-width: 100%; border-radius: var(--radius-md); }
 
 /* 列表项 */
