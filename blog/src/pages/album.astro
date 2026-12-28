@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import PhotoLightbox from '../components/PhotoLightbox.astro';
 import { PHOTOS, CATEGORIES } from '../data/photos';
 ---
 
@@ -25,7 +26,7 @@ import { PHOTOS, CATEGORIES } from '../data/photos';
   <!-- 照片瀑布流：直角 + 保留原始比例 + hover 备注浮层（peal 风格） -->
   <div class="album-grid" id="album-grid">
     {PHOTOS.map((p) => (
-      <figure class="photo-tile" data-cat={p.category} style={`aspect-ratio: ${p.w} / ${p.h};`}>
+      <figure class="photo-tile" data-cat={p.category} tabindex="0" role="button" aria-label={`查看照片：${p.caption}`} style={`aspect-ratio: ${p.w} / ${p.h};`}>
         <img src={`/album/${p.src}`} alt={p.caption} loading="lazy" width={p.w} height={p.h} />
         <figcaption class="photo-overlay">
           <span class="photo-caption">{p.caption}</span>
@@ -35,6 +36,7 @@ import { PHOTOS, CATEGORIES } from '../data/photos';
     ))}
   </div>
   <p class="album-empty-hint" id="album-empty" hidden>这个分类还没有照片</p>
+  <PhotoLightbox />
 </BaseLayout>
 
 <style>
@@ -92,6 +94,7 @@ import { PHOTOS, CATEGORIES } from '../data/photos';
     background: var(--color-bg-elev);
     cursor: pointer;
   }
+  .photo-tile:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
   .photo-tile img {
     width: 100%;
     height: auto;
