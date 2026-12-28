@@ -58,7 +58,7 @@ const [y, m, d] = day.date.split('-');
         </div>
       </article>
 
-      <div class="grid">
+      <div class:list={['grid', { odd: sec.cards.length % 2 === 1 }]}>
         {sec.cards.map((card) => (
           <article class="card" id={card.id}>
             <div class="tags">

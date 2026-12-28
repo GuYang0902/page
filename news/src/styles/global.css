@@ -224,6 +224,20 @@ html[data-sidebar="closed"] .floating-open { display: grid; }
 .card h4 { margin: 0 0 8px; font-size: 15px; line-height: 1.45; font-weight: 750; }
 .card p { margin: 0; font-size: 13px; color: var(--color-fg-muted); }
 .card-meta { margin-top: 10px; font-size: 11px; color: var(--color-fg-muted); }
+/* 卡片数为奇数时，末卡横跨两列并改为左右分栏，避免最后一行右侧留白 */
+.grid.odd > .card:last-child {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  column-gap: 28px;
+  row-gap: 0;
+  align-items: start;
+}
+.grid.odd > .card:last-child .tags { grid-column: 1; grid-row: 1; margin-bottom: 12px; }
+.grid.odd > .card:last-child h4 { grid-column: 1; grid-row: 2; font-size: 16px; margin-bottom: 10px; }
+.grid.odd > .card:last-child .card-meta { grid-column: 1; grid-row: 3; margin-top: 0; }
+.grid.odd > .card:last-child p { grid-column: 2; grid-row: 1 / span 2; margin-bottom: 12px; }
+.grid.odd > .card:last-child .links { grid-column: 2; grid-row: 3; margin-top: 0; }
 .lead:hover h3 a, .card:hover h4 a, .egg:hover h4 a { text-decoration: underline; text-underline-offset: 3px; }
 :target { scroll-margin-top: 20px; outline: 2px solid var(--color-accent); outline-offset: 4px; border-radius: var(--radius-md); }
 
@@ -283,6 +297,9 @@ html[data-sidebar="closed"] .floating-open { display: grid; }
 .index-box h3 { margin: 0 0 4px; font-size: 16px; font-weight: 800; }
 .index-box .hint { margin: 0 0 16px; font-size: 12px; color: var(--color-fg-muted); }
 .index-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 18px 26px; }
+/* 来源分组为奇数时，末组占满整行，列表分两栏 */
+.index-grid > .index-col:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.index-grid > .index-col:last-child:nth-child(odd) ul { columns: 2; column-gap: 26px; }
 .index-col h4 { margin: 0 0 7px; font-size: 12px; font-weight: 800; color: var(--color-fg); border-bottom: 1px solid var(--color-border); padding-bottom: 5px; }
 .index-col ul { list-style: none; margin: 0; padding: 0; }
 .index-col li { margin: 4px 0; font-size: 12px; }
@@ -356,6 +373,9 @@ html[data-sidebar="closed"] .floating-open { display: grid; }
   .page-inner { padding: 20px 16px 60px; }
   .sec-desc { display: none; }
   .grid, .omt-body, .index-grid, .stats { grid-template-columns: 1fr; }
+  .grid.odd > .card:last-child { display: block; grid-column: auto; }
+  .grid.odd > .card:last-child .links { margin-top: 12px; }
+  .index-grid > .index-col:last-child:nth-child(odd) ul { columns: auto; }
   .omt-top, .omt-body, .omt-foot { padding-left: 20px; padding-right: 20px; }
   .hero { padding: 26px 20px; }
   .lead { padding: 18px; }
