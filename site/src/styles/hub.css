@@ -1,5 +1,6 @@
 /* AI 聚合导航台样式：深空霓虹 + 玻璃拟态，明暗双主题 */
-.hb-root {
+/* 主题变量必须定义在根层级：body / header / footer / 弹窗都在 .hb-root 之外，需继承这些变量 */
+:root {
   --hb-bg: #070b14;
   --hb-panel: rgba(255, 255, 255, 0.045);
   --hb-panel-strong: rgba(20, 25, 40, 0.86);
@@ -12,14 +13,11 @@
   --hb-glow-b: rgba(34, 211, 238, 0.26);
   --hb-glow-c: rgba(251, 113, 133, 0.18);
   --hb-grid: rgba(255, 255, 255, 0.035);
+  --hb-hover: rgba(255, 255, 255, 0.07);
   --hb-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
   --hb-radius: 16px;
-  min-height: calc(100vh - 200px);
-  padding: 0 0 72px;
-  position: relative;
-  color: var(--hb-text);
 }
-[data-theme="light"] .hb-root {
+:root[data-theme="light"] {
   --hb-bg: #f4f6fc;
   --hb-panel: rgba(255, 255, 255, 0.82);
   --hb-panel-strong: rgba(255, 255, 255, 0.96);
@@ -32,7 +30,15 @@
   --hb-glow-b: rgba(14, 165, 233, 0.16);
   --hb-glow-c: rgba(251, 113, 133, 0.12);
   --hb-grid: rgba(15, 23, 42, 0.04);
+  --hb-hover: rgba(15, 23, 42, 0.05);
   --hb-shadow: 0 18px 50px rgba(30, 41, 59, 0.12);
+}
+.hb-root {
+  min-height: calc(100vh - 200px);
+  padding: 0 0 72px;
+  position: relative;
+  color: var(--hb-text);
+  background: var(--hb-bg);
 }
 body:has(.hb-root) {
   background: var(--hb-bg);
@@ -359,7 +365,7 @@ body:has(.hb-root) .mobile-menu-ext a { border-color: var(--hb-border); color: #
   font: inherit; font-size: 13px; cursor: pointer;
   transition: all 0.16s;
 }
-.hb-cat:hover { color: var(--hb-text); background: rgba(255,255,255,0.06); }
+.hb-cat:hover { color: var(--hb-text); background: var(--hb-hover); }
 .hb-cat.active {
   color: #fff;
   background: linear-gradient(135deg, #7c5cff, #5b7cfa);
@@ -472,7 +478,7 @@ body:has(.hb-root) .mobile-menu-ext a { border-color: var(--hb-border); color: #
   cursor: pointer; font-size: 14px; padding: 3px 5px; border-radius: 6px;
   transition: color 0.15s, background 0.15s;
 }
-.hb-iconbtn:hover { color: var(--hb-text); background: rgba(255,255,255,0.08); }
+.hb-iconbtn:hover { color: var(--hb-text); background: var(--hb-hover); }
 .hb-iconbtn.starred { color: #fbbf24; }
 .hb-del { display: none; }
 .hb-card.mine .hb-del { display: inline-block; }
