@@ -19,59 +19,63 @@ const fmtDate = (d: string) => {
 };
 ---
 
-<BaseLayout title="AINews — AI 与科技新闻，每条事实直达来源">
-  <div class="edition-bar">
+<BaseLayout title="AINews — AI 与科技新闻，每条事实直达来源" fullBleed={true}>
+  <div class="wrap"><div class="edition-bar">
     <span>{EDITION_DATE.replace(/-/g, ' / ')} · 周一刊</span>
     <span class="sep">·</span>
     <span>原创解读 + {trackers.sources.filter((s) => s.ok).length}/{trackers.sources.length} 个公开数据源自动更新</span>
-  </div>
+  </div></div>
 
   <section class="section" id="lead" style="padding-top: 20px;">
-    <div class="section-head">
-      <h2 class="section-title"><span class="kicker">01</span>Lead · 今日头条</h2>
-      <span class="section-more"><a href={`/news/${lead.slug}/`}>阅读全文 →</a></span>
-    </div>
-    <div class="lead-grid">
-      <article>
-        <div class="lead-tag">{lead.category}</div>
-        <h1 class="lead-title"><a href={`/news/${lead.slug}/`}>{lead.title}</a></h1>
-        <p class="lead-dek">{lead.dek}</p>
-        <div class="byline"><span>By the AINews desk</span><span>{fmtDate(lead.date)}</span><span>{lead.readMin} min read</span></div>
-        <div class="why-title">Why it matters</div>
-        <ol class="why-list">
-          {lead.why.map((w) => <li>{w}</li>)}
-        </ol>
-      </article>
-      <div class="lead-aside">
-        {leadAside.map((s) => (
-          <article class="mini-card">
-            <div class="cat">{s.category}</div>
-            <h3><a href={`/news/${s.slug}/`}>{s.title}</a></h3>
-            <p>{s.dek}</p>
-            <div class="meta">{fmtDate(s.date)} · {s.readMin} min read</div>
-          </article>
-        ))}
+    <div class="wrap">
+      <div class="section-head">
+        <h2 class="section-title"><span class="kicker">01</span>Lead · 今日头条</h2>
+        <span class="section-more"><a href={`/news/${lead.slug}/`}>阅读全文 →</a></span>
+      </div>
+      <div class="lead-grid">
+        <article>
+          <div class="lead-tag">{lead.category}</div>
+          <h1 class="lead-title"><a href={`/news/${lead.slug}/`}>{lead.title}</a></h1>
+          <p class="lead-dek">{lead.dek}</p>
+          <div class="byline"><span>By the AINews desk</span><span>{fmtDate(lead.date)}</span><span>{lead.readMin} min read</span></div>
+          <div class="why-title">Why it matters</div>
+          <ol class="why-list">
+            {lead.why.map((w) => <li>{w}</li>)}
+          </ol>
+        </article>
+        <div class="lead-aside">
+          {leadAside.map((s) => (
+            <article class="mini-card">
+              <div class="cat">{s.category}</div>
+              <h3><a href={`/news/${s.slug}/`}>{s.title}</a></h3>
+              <p>{s.dek}</p>
+              <div class="meta">{fmtDate(s.date)} · {s.readMin} min read</div>
+            </article>
+          ))}
+        </div>
       </div>
     </div>
   </section>
 
   <section class="section" id="latest">
-    <div class="section-head">
-      <h2 class="section-title"><span class="kicker">02</span>Latest news · 原创报道</h2>
-      <a class="section-more" href="/news/">All news →</a>
-    </div>
-    <div class="news-list">
-      {latest.map((s) => (
-        <div class="news-row">
-          <span class="date">{fmtDate(s.date)}</span>
-          <h3><a href={`/news/${s.slug}/`}>{s.title}</a><span class="cat">{s.category}</span></h3>
-        </div>
-      ))}
+    <div class="wrap">
+      <div class="section-head">
+        <h2 class="section-title"><span class="kicker">02</span>Latest news · 原创报道</h2>
+        <a class="section-more" href="/news/">All news →</a>
+      </div>
+      <div class="news-list">
+        {latest.map((s) => (
+          <div class="news-row">
+            <span class="date">{fmtDate(s.date)}</span>
+            <h3><a href={`/news/${s.slug}/`}>{s.title}</a><span class="cat">{s.category}</span></h3>
+          </div>
+        ))}
+      </div>
     </div>
   </section>
 
   <section class="data-desk" id="data-desk">
-    <div class="wrap" style="padding: 0;">
+    <div class="wrap">
       <div class="section-head" style="margin-top: 0;">
         <h2 class="section-title"><span class="kicker">03</span>The data desk · 公开数据面板</h2>
         <span class="section-more">Auto · public data · every number links to its source</span>
@@ -89,47 +93,53 @@ const fmtDate = (d: string) => {
   </section>
 
   <section class="section" id="explainers">
-    <div class="section-head">
-      <h2 class="section-title"><span class="kicker">04</span>Explainers · 深度解读</h2>
-      <a class="section-more" href="/explainers/">All explainers →</a>
-    </div>
-    <div class="explain-grid">
-      {explainers.slice(0, 3).map((s, i) => (
-        <article class="explain-card">
-          <div><span class="idx">{String(i + 1).padStart(2, '0')}</span><span class="cat">{s.category}</span></div>
-          <h3><a href={`/explainers/${s.slug}/`}>{s.title}</a></h3>
-          <p>{s.dek}</p>
-          <div class="meta">{fmtDate(s.date)} · {s.readMin} min read</div>
-        </article>
-      ))}
+    <div class="wrap">
+      <div class="section-head">
+        <h2 class="section-title"><span class="kicker">04</span>Explainers · 深度解读</h2>
+        <a class="section-more" href="/explainers/">All explainers →</a>
+      </div>
+      <div class="explain-grid">
+        {explainers.slice(0, 3).map((s, i) => (
+          <article class="explain-card">
+            <div><span class="idx">{String(i + 1).padStart(2, '0')}</span><span class="cat">{s.category}</span></div>
+            <h3><a href={`/explainers/${s.slug}/`}>{s.title}</a></h3>
+            <p>{s.dek}</p>
+            <div class="meta">{fmtDate(s.date)} · {s.readMin} min read</div>
+          </article>
+        ))}
+      </div>
     </div>
   </section>
 
   <section class="section" id="wire">
-    <div class="section-head">
-      <h2 class="section-title"><span class="kicker">05</span>Company news · 公司动态</h2>
-      <a class="section-more" href="/wire/">All {trackers.wire.length} items →</a>
+    <div class="wrap">
+      <div class="section-head">
+        <h2 class="section-title"><span class="kicker">05</span>Company news · 公司动态</h2>
+        <a class="section-more" href="/wire/">All {trackers.wire.length} items →</a>
+      </div>
+      <DataPanel type="wire" limit={10} />
+      <div class="company-tags">
+        {companyCounts.map(([co, cnt]) => (
+          <a href={`/wire/?company=${encodeURIComponent(co)}`}>{co}<span class="cnt">{cnt}</span></a>
+        ))}
+      </div>
+      <p style="font-size: 12px; color: var(--fg-muted); margin-top: 14px;">Headlines and links only, straight from company newsrooms. We never copy the text.</p>
     </div>
-    <DataPanel type="wire" limit={10} />
-    <div class="company-tags">
-      {companyCounts.map(([co, cnt]) => (
-        <a href={`/wire/?company=${encodeURIComponent(co)}`}>{co}<span class="cnt">{cnt}</span></a>
-      ))}
-    </div>
-    <p style="font-size: 12px; color: var(--fg-muted); margin-top: 14px;">Headlines and links only, straight from company newsrooms. We never copy the text.</p>
   </section>
 
   <section class="section" style="padding-bottom: 0;">
-    <div class="section-head">
-      <h2 class="section-title"><span class="kicker">06</span>About · 关于本站</h2>
-      <span class="section-more"><a href="https://news.guyang.site" target="_blank" rel="noopener noreferrer">综合每日速览 ↗</a></span>
+    <div class="wrap">
+      <div class="section-head">
+        <h2 class="section-title"><span class="kicker">06</span>About · 关于本站</h2>
+        <span class="section-more"><a href="https://news.guyang.site" target="_blank" rel="noopener noreferrer">综合每日速览 ↗</a></span>
+      </div>
+      <p style="font-size: 13.5px; color: var(--fg-mid); max-width: 760px; margin: 0;">
+        AINews 聚焦 AI 与科技，分「编辑解读」与「公开数据追踪」两层：解读由人工筛选、写明来源与验证边界；数据面板由公开 API 定时采集（Hugging Face、GitHub、官方状态页、Federal Register、公司博客 RSS），每个数字与标题都保留原始链接。没有付费软文，不引用匿名消息源。
+      </p>
+      <p style="font-size: 12px; color: var(--fg-muted); margin-top: 10px;">
+        数据源状态：{trackers.sources.map((s) => `${s.name} ${s.ok ? `✓${s.count}` : '✗'}`).join(' · ')}
+      </p>
     </div>
-    <p style="font-size: 13.5px; color: var(--fg-mid); max-width: 760px; margin: 0;">
-      AINews 聚焦 AI 与科技，分「编辑解读」与「公开数据追踪」两层：解读由人工筛选、写明来源与验证边界；数据面板由公开 API 定时采集（Hugging Face、GitHub、官方状态页、Federal Register、公司博客 RSS），每个数字与标题都保留原始链接。没有付费软文，不引用匿名消息源。
-    </p>
-    <p style="font-size: 12px; color: var(--fg-muted); margin-top: 10px;">
-      数据源状态：{trackers.sources.map((s) => `${s.name} ${s.ok ? `✓${s.count}` : '✗'}`).join(' · ')}
-    </p>
   </section>
 </BaseLayout>
 

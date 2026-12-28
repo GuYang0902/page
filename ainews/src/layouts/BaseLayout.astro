@@ -9,12 +9,14 @@ interface Props {
   title?: string;
   description?: string;
   active?: string;
+  fullBleed?: boolean;
 }
 
 const {
   title = 'AINews — AI 与科技新闻，每条事实直达来源',
   description = '原创 AI 解读 + 由公开数据自动生成的模型、论文、工具发布、故障与监管追踪面板。',
   active = '',
+  fullBleed = false,
 } = Astro.props;
 
 const formattedDate = new Intl.DateTimeFormat('zh-CN', {
@@ -74,7 +76,7 @@ const nav = [
       </div>
     </header>
 
-    <main class="wrap" id="main">
+    <main class={fullBleed ? undefined : 'wrap'} id="main">
       <slot />
     </main>
 

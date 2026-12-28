@@ -18,7 +18,7 @@ img { max-width: 100%; }
 h1, h2, h3, h4 { margin: 0; font-weight: 600; }
 button { font: inherit; }
 
-.wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 28px; }
+.wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 32px; }
 
 /* ── Masthead ── */
 .masthead { border-bottom: 1px solid var(--line-strong); }
