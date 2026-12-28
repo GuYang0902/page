@@ -23,10 +23,10 @@ import { PHOTOS, CATEGORIES } from '../data/photos';
     ))}
   </div>
 
-  <!-- 照片瀑布流：直角 + 保留原始比例 + hover 备注浮层（peal 风格） -->
+  <!-- 照片横向网格：按行填充，最后一行自动均分占满整行；点击查看原图 -->
   <div class="album-grid" id="album-grid">
     {PHOTOS.map((p) => (
-      <figure class="photo-tile" data-cat={p.category} tabindex="0" role="button" aria-label={`查看照片：${p.caption}`} style={`aspect-ratio: ${p.w} / ${p.h};`}>
+      <figure class="photo-tile" data-cat={p.category} tabindex="0" role="button" aria-label={`查看照片：${p.caption}`}>
         <img src={`/album/${p.src}`} alt={p.caption} loading="lazy" width={p.w} height={p.h} />
         <figcaption class="photo-overlay">
           <span class="photo-caption">{p.caption}</span>
@@ -81,15 +81,18 @@ import { PHOTOS, CATEGORIES } from '../data/photos';
     opacity: 0.72;
   }
 
-  /* ── 照片瀑布流：CSS columns 按列填充，保留原始比例，不裁剪 ── */
+  /* ── 照片横向网格：按行从左到右填充，flex-grow 让末行均分占满，不留右侧空白 ── */
   .album-grid {
-    columns: 4 220px;
-    column-gap: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
   }
   .photo-tile {
     position: relative;
-    margin: 0 0 10px;
-    break-inside: avoid;
+    flex: 1 1 calc(25% - 7.5px);
+    min-width: 0;
+    margin: 0;
+    aspect-ratio: 4 / 3;
     overflow: hidden;
     background: var(--color-bg-elev);
     cursor: pointer;
@@ -97,7 +100,8 @@ import { PHOTOS, CATEGORIES } from '../data/photos';
   .photo-tile:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
   .photo-tile img {
     width: 100%;
-    height: auto;
+    height: 100%;
+    object-fit: cover;
     display: block;
     transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), filter 0.5s;
   }
@@ -147,9 +151,12 @@ import { PHOTOS, CATEGORIES } from '../data/photos';
     padding: var(--space-10) 0;
   }
 
+  @media (max-width: 900px) {
+    .photo-tile { flex-basis: calc(33.3333% - 6.67px); }
+  }
   @media (max-width: 600px) {
-    .album-grid { columns: 2; column-gap: 6px; }
-    .photo-tile { margin-bottom: 6px; }
+    .album-grid { gap: 6px; }
+    .photo-tile { flex-basis: calc(50% - 3px); }
     .photo-overlay { padding: 10px 12px; }
   }
 </style>
