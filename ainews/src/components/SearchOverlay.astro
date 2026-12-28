@@ -1,0 +1,56 @@
+---
+---
+<div class="search-overlay" id="searchOverlay" hidden>
+  <div class="search-box">
+    <input id="searchInput" type="search" placeholder="搜索报道、模型、论文、发布、故障…" autocomplete="off" aria-label="站内搜索" />
+    <div class="search-results" id="searchResults"></div>
+  </div>
+</div>
+
+<script>
+  interface Entry { title: string; desc: string; url: string; kind: string; }
+  const overlay = document.getElementById('searchOverlay');
+  const input = document.getElementById('searchInput') as HTMLInputElement | null;
+  const results = document.getElementById('searchResults');
+  const openBtn = document.getElementById('searchBtn');
+  let index: Entry[] | null = null;
+
+  async function load() {
+    if (index) return index;
+    const res = await fetch('/search-index.json');
+    index = res.ok ? await res.json() : [];
+    return index;
+  }
+
+  function render(q: string) {
+    if (!results) return;
+    const term = q.trim().toLowerCase();
+    if (!term) { results.innerHTML = '<div class="search-empty">输入关键词开始搜索（支持标题、摘要、公司、仓库名）</div>'; return; }
+    const list = (index || []).filter((e) =>
+      (e.title + ' ' + e.desc + ' ' + e.kind).toLowerCase().includes(term)
+    ).slice(0, 30);
+    if (!list.length) { results.innerHTML = '<div class="search-empty">没有找到匹配条目</div>'; return; }
+    results.innerHTML = list.map((e) =>
+      `<a href="${e.url}" ${e.url.startsWith('http') ? 'target="_blank" rel="noopener noreferrer"' : ''}><span class="kind">${e.kind}</span>${e.title.replace(/</g, '&lt;')}</a>`
+    ).join('');
+  }
+
+  async function open() {
+    if (!overlay || !input) return;
+    overlay.hidden = false;
+    input.value = '';
+    render('');
+    input.focus();
+    await load();
+    render(input.value);
+  }
+  function close() { if (overlay) overlay.hidden = true; }
+
+  openBtn?.addEventListener('click', open);
+  overlay?.addEventListener('click', (e) => { if (e.target === overlay) close(); });
+  input?.addEventListener('input', () => render(input.value));
+  document.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); open(); }
+    if (e.key === 'Escape') close();
+  });
+</script>

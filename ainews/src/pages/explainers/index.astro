@@ -1,0 +1,21 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { explainers } from '../../data/editorial';
+const fmtDate = (d: string) => d.replace(/-/g, ' / ');
+---
+<BaseLayout title="Explainers — AINews" active="explainers">
+  <div class="page-intro">
+    <h1>Explainers</h1>
+    <p>把技术概念、安全事件与行业变化讲清楚，附可核验的原始来源。</p>
+  </div>
+  <section class="section" style="padding-top: 18px;">
+    <div class="news-list">
+      {explainers.map((s, i) => (
+        <div class="news-row">
+          <span class="date">{String(i + 1).padStart(2, '0')} · {fmtDate(s.date)}</span>
+          <h3><a href={`/explainers/${s.slug}/`}>{s.title}</a><span class="cat">{s.category}</span></h3>
+        </div>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

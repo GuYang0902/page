@@ -7,6 +7,7 @@ const { active } = Astro.props;
 // 主站导航：首页 / 工具 / 关于 + 博客、每日速览子域名入口 + 主题切换
 const BLOG_URL = 'https://blog.guyang.site';
 const NEWS_URL = 'https://news.guyang.site';
+const AINEWS_URL = 'https://ainews.guyang.site';
 const links = [
   { href: '/', key: 'home', label: '首页' },
   { href: '/tools', key: 'tools', label: '工具' },
@@ -23,6 +24,7 @@ const links = [
       ))}
       <a href={BLOG_URL} class="ext-link">博客 ↗</a>
       <a href={NEWS_URL} class="ext-link">每日速览 ↗</a>
+      <a href={AINEWS_URL} class="ext-link">AINews ↗</a>
       <button class="theme-toggle" type="button" aria-label="切换主题">主题</button>
     </nav>
     <div class="nav-mobile">
@@ -46,6 +48,7 @@ const links = [
     <div class="mobile-menu-ext">
       <a href={BLOG_URL}>博客 ↗</a>
       <a href={NEWS_URL}>每日速览 ↗</a>
+      <a href={AINEWS_URL}>AINews ↗</a>
     </div>
   </nav>
 </header>

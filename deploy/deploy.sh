@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# 三站部署脚本：本地构建 → 上传到 ECS → 清理旧构建产物
-# 用法：./deploy/deploy.sh [site|blog|news|all]    不传参数默认部署 news
+# 四站部署脚本：本地构建 → 上传到 ECS → 清理旧构建产物
+# 用法：./deploy/deploy.sh [site|blog|news|ainews|all]    不传参数默认部署 news
 set -euo pipefail
 
 SERVER="root@8.153.181.249"
@@ -12,6 +12,7 @@ declare -A REMOTE_DIRS=(
   [site]="/var/www/mysite/site"
   [blog]="/var/www/mysite/blog"
   [news]="/var/www/mysite/news"
+  [ainews]="/var/www/mysite/ainews"
 )
 
 deploy_one() {
@@ -27,7 +28,7 @@ deploy_one() {
 }
 
 case "$TARGET" in
-  all) for n in site blog news; do deploy_one "$n"; done ;;
-  site|blog|news) deploy_one "$TARGET" ;;
-  *) echo "用法: $0 [site|blog|news|all]" >&2; exit 1 ;;
+  all) for n in site blog news ainews; do deploy_one "$n"; done ;;
+  site|blog|news|ainews) deploy_one "$TARGET" ;;
+  *) echo "用法: $0 [site|blog|news|ainews|all]" >&2; exit 1 ;;
 esac

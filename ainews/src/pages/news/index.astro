@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { lead, leadAside, latest } from '../../data/editorial';
+const stories = [lead, ...leadAside, ...latest].sort((a, b) => b.date.localeCompare(a.date));
+const fmtDate = (d: string) => d.replace(/-/g, ' / ');
+---
+<BaseLayout title="Latest news — AINews" active="news">
+  <div class="page-intro">
+    <h1>Latest news</h1>
+    <p>原创 AI 报道与解读，每条事实附原始来源链接。共 {stories.length} 篇。</p>
+  </div>
+  <section class="section" style="padding-top: 18px;">
+    <div class="news-list">
+      {stories.map((s) => (
+        <div class="news-row">
+          <span class="date">{fmtDate(s.date)}</span>
+          <h3><a href={`/news/${s.slug}/`}>{s.title}</a><span class="cat">{s.category}</span></h3>
+        </div>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

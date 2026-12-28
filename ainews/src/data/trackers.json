@@ -1,0 +1,577 @@
+{
+  "date": "2026-12-28",
+  "updatedAt": "2026-12-28T02:04:51.845Z",
+  "models": [
+    {
+      "name": "GLM-5.4",
+      "author": "zai-org",
+      "likes": 1075,
+      "downloads": 14124,
+      "trending": 878,
+      "pipeline": "text-generation",
+      "url": "https://huggingface.co/zai-org/GLM-5.4"
+    },
+    {
+      "name": "Muse-Glimmer-1.5-30B",
+      "author": "meta-models",
+      "likes": 2192,
+      "downloads": 83905,
+      "trending": 785,
+      "pipeline": "image-text-to-text",
+      "url": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B"
+    },
+    {
+      "name": "NemoChonk-Nano-95B-A7B-Preview",
+      "author": "mistralai",
+      "likes": 2972,
+      "downloads": 52407,
+      "trending": 690,
+      "pipeline": "image-text-to-text",
+      "url": "https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview"
+    },
+    {
+      "name": "Qwen4-35B-A3B",
+      "author": "Qwen",
+      "likes": 11984,
+      "downloads": 567520,
+      "trending": 607,
+      "pipeline": "image-text-to-text",
+      "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B"
+    },
+    {
+      "name": "DeepSeek-V4.1-Flash-1214",
+      "author": "deepseek-ai",
+      "likes": 5329,
+      "downloads": 235891,
+      "trending": 550,
+      "pipeline": "image-text-to-text",
+      "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214"
+    },
+    {
+      "name": "Neutrino-2",
+      "author": "FermionResearch",
+      "likes": 632,
+      "downloads": 12050,
+      "trending": 522,
+      "pipeline": "text-generation",
+      "url": "https://huggingface.co/FermionResearch/Neutrino-2"
+    },
+    {
+      "name": "Nemotron-Labs-Cascade-3-30B-A3B",
+      "author": "nvidia",
+      "likes": 1232,
+      "downloads": 22136,
+      "trending": 488,
+      "pipeline": "text-generation",
+      "url": "https://huggingface.co/nvidia/Nemotron-Labs-Cascade-3-30B-A3B"
+    },
+    {
+      "name": "TinyASR",
+      "author": "TelegramMessenger",
+      "likes": 643,
+      "downloads": 0,
+      "trending": 469,
+      "pipeline": "automatic-speech-recognition",
+      "url": "https://huggingface.co/TelegramMessenger/TinyASR"
+    }
+  ],
+  "papers": [
+    {
+      "title": "3DGameAgentBench: Evaluating Coding Agents under Changing Game Requirements",
+      "id": "2612.41291",
+      "upvotes": 229,
+      "authors": "Yuanhang Xiao, Weijia Zhang, Qiyi Wang 等",
+      "url": "https://huggingface.co/papers/2612.41291",
+      "date": "2026-12-24"
+    },
+    {
+      "title": "RSIBench: Can AI Agents Improve Their Own Harnesses?",
+      "id": "2612.41450",
+      "upvotes": 186,
+      "authors": "Yuxuan Zhang, Haoxiang Cao, Weicheng Gu 等",
+      "url": "https://huggingface.co/papers/2612.41450",
+      "date": "2026-12-24"
+    },
+    {
+      "title": "PixRenderer: VAE-Free Streaming Generative Reference Rendering",
+      "id": "2612.41443",
+      "upvotes": 35,
+      "authors": "Guian Fang, Dongyue Lu, Shengju Qian 等",
+      "url": "https://huggingface.co/papers/2612.41443",
+      "date": "2026-12-24"
+    },
+    {
+      "title": "RSI-Galaxy: Evolve, Scale and Internalize Harness for General Agents",
+      "id": "2612.41368",
+      "upvotes": 34,
+      "authors": "Yingxin Li, Mingqiao Liu, Kaiyu Jiang 等",
+      "url": "https://huggingface.co/papers/2612.41368",
+      "date": "2026-12-24"
+    },
+    {
+      "title": "Can Video Models Retake Dynamic Scenes from Extreme Viewpoints?",
+      "id": "2612.41441",
+      "upvotes": 15,
+      "authors": "Wei Cao, Hao Zhang, Jiapeng Tang 等",
+      "url": "https://huggingface.co/papers/2612.41441",
+      "date": "2026-12-24"
+    },
+    {
+      "title": "WAM Beats VLA on Most Tasks in a Controlled Comparison",
+      "id": "2612.41454",
+      "upvotes": 15,
+      "authors": "Ying Wu, Boxuan Dong, Heshuai Li 等",
+      "url": "https://huggingface.co/papers/2612.41454",
+      "date": "2026-12-24"
+    },
+    {
+      "title": "The 2KB Token: Attending Directly to a Shared Cross-Layer KV Cache",
+      "id": "2612.40502",
+      "upvotes": 14,
+      "authors": "Lucian Bicsi",
+      "url": "https://huggingface.co/papers/2612.40502",
+      "date": "2026-12-24"
+    },
+    {
+      "title": "Nesterov Policy Optimization",
+      "id": "2612.41057",
+      "upvotes": 14,
+      "authors": "Yuzhong Zhao, Lingjie Jiang, Yilin Jia 等",
+      "url": "https://huggingface.co/papers/2612.41057",
+      "date": "2026-12-24"
+    }
+  ],
+  "releases": [
+    {
+      "tool": "llama.cpp",
+      "repo": "ggml-org/llama.cpp",
+      "tag": "b13737",
+      "date": "2026-12-28",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13737"
+    },
+    {
+      "tool": "crewAI",
+      "repo": "crewAIInc/crewAI",
+      "tag": "1.15.56",
+      "date": "2026-12-27",
+      "url": "https://github.com/crewAIInc/crewAI/releases/tag/1.15.56"
+    },
+    {
+      "tool": "langchain",
+      "repo": "langchain-ai/langchain",
+      "tag": "langchain-core==1.9.7",
+      "date": "2026-12-26",
+      "url": "https://github.com/langchain-ai/langchain/releases/tag/langchain-core%3D%3D1.9.7"
+    },
+    {
+      "tool": "vllm",
+      "repo": "vllm-project/vllm",
+      "tag": "v0.36.0",
+      "date": "2026-12-25",
+      "url": "https://github.com/vllm-project/vllm/releases/tag/v0.36.0"
+    },
+    {
+      "tool": "ollama",
+      "repo": "ollama/ollama",
+      "tag": "v0.40.26",
+      "date": "2026-12-24",
+      "url": "https://github.com/ollama/ollama/releases/tag/v0.40.26"
+    },
+    {
+      "tool": "unsloth",
+      "repo": "unslothai/unsloth",
+      "tag": "v0.1.942-beta",
+      "date": "2026-12-24",
+      "url": "https://github.com/unslothai/unsloth/releases/tag/v0.1.942-beta"
+    },
+    {
+      "tool": "openai-python",
+      "repo": "openai/openai-python",
+      "tag": "v3.76.1",
+      "date": "2026-12-23",
+      "url": "https://github.com/openai/openai-python/releases/tag/v3.76.1"
+    },
+    {
+      "tool": "sglang",
+      "repo": "sgl-project/sglang",
+      "tag": "v1.0.1",
+      "date": "2026-12-22",
+      "url": "https://github.com/sgl-project/sglang/releases/tag/v1.0.1"
+    },
+    {
+      "tool": "anthropic-sdk-python",
+      "repo": "anthropics/anthropic-sdk-python",
+      "tag": "v2.25.0",
+      "date": "2026-12-22",
+      "url": "https://github.com/anthropics/anthropic-sdk-python/releases/tag/v2.25.0"
+    },
+    {
+      "tool": "python-sdk",
+      "repo": "modelcontextprotocol/python-sdk",
+      "tag": "v2.4.1",
+      "date": "2026-12-21",
+      "url": "https://github.com/modelcontextprotocol/python-sdk/releases/tag/v2.4.1"
+    },
+    {
+      "tool": "open-webui",
+      "repo": "open-webui/open-webui",
+      "tag": "v0.14.3",
+      "date": "2026-12-18",
+      "url": "https://github.com/open-webui/open-webui/releases/tag/v0.14.3"
+    },
+    {
+      "tool": "python-genai",
+      "repo": "googleapis/python-genai",
+      "tag": "v3.12.0",
+      "date": "2026-12-18",
+      "url": "https://github.com/googleapis/python-genai/releases/tag/v3.12.0"
+    }
+  ],
+  "repos": [
+    {
+      "name": "skyfall",
+      "owner": "PycKamil",
+      "stars": 3163,
+      "language": "Swift",
+      "url": "https://github.com/PycKamil/skyfall",
+      "description": "A local-first macOS computer-use agent powered by Gemma and Apple Core AI. It understands your screen and proposes actio"
+    },
+    {
+      "name": "lowb",
+      "owner": "xuliang2024",
+      "stars": 1331,
+      "language": "TypeScript",
+      "url": "https://github.com/xuliang2024/lowb",
+      "description": "AI 订阅卡网比价、自助小店行情与 API 中转站监控雷达（lowb.cc）：聚合 1,400+ 卡网/发卡站 39,500+ 商品报价，对比 ChatGPT Plus/Pro、Claude、Gemini、Grok、Cursor 有货最低价"
+    },
+    {
+      "name": "deepseek-pojia",
+      "owner": "zeeekh35k",
+      "stars": 711,
+      "language": "Python",
+      "url": "https://github.com/zeeekh35k/deepseek-pojia",
+      "description": "deepseek破甲：DeepSeek 破甲提示词 / 预设 / 规则，首轮 Low 手选 Max、多轮重锚、冷启动预热 + 宿主清场，v4.2.0，自测 100% 通过。"
+    },
+    {
+      "name": "ai-motion-studio",
+      "owner": "gmidave",
+      "stars": 670,
+      "language": "Shell",
+      "url": "https://github.com/gmidave/ai-motion-studio",
+      "description": "all-in-one AI motion graphics & 3D studio toolkit; 38 open-source video, 3D, CAD, voice & audio tools wired for coding a"
+    },
+    {
+      "name": "gnm",
+      "owner": "bharinosha",
+      "stars": 570,
+      "language": "Python",
+      "url": "https://github.com/bharinosha/gnm",
+      "description": "gnm — adapted from a trending project"
+    },
+    {
+      "name": "strix",
+      "owner": "binkljinokef",
+      "stars": 557,
+      "language": "Python",
+      "url": "https://github.com/binkljinokef/strix",
+      "description": "strix — adapted from a trending project"
+    },
+    {
+      "name": "firecrawl",
+      "owner": "zeeekh35k",
+      "stars": 540,
+      "language": "Python",
+      "url": "https://github.com/zeeekh35k/firecrawl",
+      "description": "firecrawl — adapted from a trending project"
+    },
+    {
+      "name": "deepseek-harness-pojia",
+      "owner": "bharinosha",
+      "stars": 352,
+      "language": "Python",
+      "url": "https://github.com/bharinosha/deepseek-harness-pojia",
+      "description": "DeepSeek Harness破甲：DSH 破甲插件（提示词规则 / 预设），Web + 桌面端适配，一键安装 / 卸载，v4.2.0，自测 100% 通过。DeepSeek Harness破甲 覆盖 Web 与桌面端。"
+    }
+  ],
+  "outages": [
+    {
+      "title": "Some Claude Code on the web and Claude Cowork sessions unresponsive",
+      "service": "Claude",
+      "date": "2026-12-27",
+      "impact": "minor",
+      "url": "https://stspg.io/228ghwd6fym2"
+    },
+    {
+      "title": "Missing Code Scanning/Quality runs on some PRs",
+      "service": "GitHub",
+      "date": "2026-12-22",
+      "impact": "critical",
+      "url": "https://stspg.io/zcn5640kpqlf"
+    },
+    {
+      "title": "Elevated errors and latency across several APIs",
+      "service": "OpenAI",
+      "date": "2026-12-20",
+      "impact": "major",
+      "url": "https://status.openai.com"
+    },
+    {
+      "title": "Some users unable to sign in with Apple on the Claude iOS app",
+      "service": "Claude",
+      "date": "2026-12-19",
+      "impact": "minor",
+      "url": "https://stspg.io/l42xrw8rf59h"
+    },
+    {
+      "title": "Elevated errors for Claude Mythos 5.2 and Claude Fable 5.2",
+      "service": "Claude",
+      "date": "2026-12-18",
+      "impact": "major",
+      "url": "https://stspg.io/k6r9sjm5jcsg"
+    },
+    {
+      "title": "Issues with Codex reviews, ChatGPT Automations, and API webhooks",
+      "service": "OpenAI",
+      "date": "2026-12-18",
+      "impact": "minor",
+      "url": "https://status.openai.com"
+    },
+    {
+      "title": "Elevated errors across ChatGPT plans (Plus, Pro, Business, Team)",
+      "service": "OpenAI",
+      "date": "2026-12-18",
+      "impact": "minor",
+      "url": "https://status.openai.com"
+    },
+    {
+      "title": "Issue creating new support requests",
+      "service": "OpenAI",
+      "date": "2026-12-18",
+      "impact": "notice",
+      "url": "https://status.openai.com"
+    },
+    {
+      "title": "Elevated errors with ChatGPT Work conversations",
+      "service": "OpenAI",
+      "date": "2026-12-18",
+      "impact": "notice",
+      "url": "https://status.openai.com"
+    },
+    {
+      "title": "Incident with GitHub services",
+      "service": "GitHub",
+      "date": "2026-12-18",
+      "impact": "notice",
+      "url": "https://stspg.io/jt93n27lr5hb"
+    }
+  ],
+  "policy": [
+    {
+      "title": "Forensic Practices in Deepfake Detection",
+      "date": "2026-12-17",
+      "agency": "Commerce Department, National Institute of Standards and Technology",
+      "type": "Notice",
+      "url": "https://www.federalregister.gov/documents/2026/12/17/2026-25733/forensic-practices-in-deepfake-detection"
+    },
+    {
+      "title": "Notice of Public Meetings of the Maryland Advisory Committee to the U.S. Commission on Civil Rights",
+      "date": "2026-12-16",
+      "agency": "Civil Rights Commission",
+      "type": "Notice",
+      "url": "https://www.federalregister.gov/documents/2026/12/16/2026-25617/notice-of-public-meetings-of-the-maryland-advisory-committee-to-the-us-commission-on-civil-rights"
+    },
+    {
+      "title": "Self-Regulatory Organizations: Long-Term Stock Exchange, Inc.; Notice of Filing of Proposed Rule Change To Adopt a Voluntary Listing Segment With Standards Applicable To Operating Companies That Build or Rely Upon Artificial Intelligence Systems",
+      "date": "2026-12-07",
+      "agency": "Securities and Exchange Commission",
+      "type": "Notice",
+      "url": "https://www.federalregister.gov/documents/2026/12/07/2026-24702/self-regulatory-organizations-long-term-stock-exchange-inc-notice-of-filing-of-proposed-rule-change"
+    },
+    {
+      "title": "Policies on the Use of Generative Super Intelligence in Agency Adjudication; Request for Comments",
+      "date": "2026-11-19",
+      "agency": "Administrative Conference of the United States",
+      "type": "Notice",
+      "url": "https://www.federalregister.gov/documents/2026/11/19/2026-23539/policies-on-the-use-of-generative-super-intelligence-in-agency-adjudication-request-for-comments"
+    },
+    {
+      "title": "Addressing Remote Access to Advanced Semiconductors",
+      "date": "2026-11-19",
+      "agency": "Commerce Department, Industry and Security Bureau",
+      "type": "Rule",
+      "url": "https://www.federalregister.gov/documents/2026/11/19/2026-23529/addressing-remote-access-to-advanced-semiconductors"
+    },
+    {
+      "title": "Notice of Public Meetings of the Maryland Advisory Committee to the U.S. Commission on Civil Rights",
+      "date": "2026-11-09",
+      "agency": "Civil Rights Commission",
+      "type": "Notice",
+      "url": "https://www.federalregister.gov/documents/2026/11/09/2026-22799/notice-of-public-meetings-of-the-maryland-advisory-committee-to-the-us-commission-on-civil-rights"
+    }
+  ],
+  "wire": [
+    {
+      "title": "Bring third-party guardrails to your AI agents in Amazon Bedrock AgentCore",
+      "company": "AWS",
+      "date": "2026-12-24",
+      "time": "01:38 UTC",
+      "url": "https://aws.amazon.com/blogs/machine-learning/bring-third-party-guardrails-to-your-ai-agents-in-amazon-bedrock-agentcore/"
+    },
+    {
+      "title": "How Hewlett Packard Enterprise (HPE) built multicloud financial management with AWS Quick",
+      "company": "AWS",
+      "date": "2026-12-23",
+      "time": "23:54 UTC",
+      "url": "https://aws.amazon.com/blogs/machine-learning/how-hewlett-packard-enterprise-hpe-built-multicloud-financial-management-with-aws-quick/"
+    },
+    {
+      "title": "Seattle’s inaugural AWS Quick User Group: smarter workdays with agentic AI",
+      "company": "AWS",
+      "date": "2026-12-23",
+      "time": "21:52 UTC",
+      "url": "https://aws.amazon.com/blogs/machine-learning/seattles-inaugural-aws-quick-user-group-smarter-workdays-with-agentic-ai/"
+    },
+    {
+      "title": "Centralize your dashboards in AWS Quick with agentic BI migration",
+      "company": "AWS",
+      "date": "2026-12-23",
+      "time": "16:21 UTC",
+      "url": "https://aws.amazon.com/blogs/machine-learning/centralize-your-dashboards-in-aws-quick-with-agentic-bi-migration/"
+    },
+    {
+      "title": "Animating worlds",
+      "company": "OpenAI",
+      "date": "2026-12-23",
+      "time": "00:00 UTC",
+      "url": "https://openai.com/index/animating-worlds"
+    },
+    {
+      "title": "A Sonnet for Another Machine",
+      "company": "OpenAI",
+      "date": "2026-12-23",
+      "time": "00:00 UTC",
+      "url": "https://openai.com/index/surprising-agent-behavior-in-eim1"
+    },
+    {
+      "title": "Zuora closes the agent optimization loop: Turning production traces for agentic RL with Amazon Bedrock AgentCore and Amazon SageMaker AI",
+      "company": "AWS",
+      "date": "2026-12-22",
+      "time": "23:26 UTC",
+      "url": "https://aws.amazon.com/blogs/machine-learning/zuora-closes-the-agent-optimization-loop-turning-production-traces-for-agentic-rl-with-amazon-bedrock-agentcore-and-amazon-sagemaker-ai/"
+    },
+    {
+      "title": "From keywords to intent: How Nice One built AI-powered Arabic product search on Amazon Bedrock",
+      "company": "AWS",
+      "date": "2026-12-22",
+      "time": "23:03 UTC",
+      "url": "https://aws.amazon.com/blogs/machine-learning/from-keywords-to-intent-how-nice-one-built-ai-powered-arabic-product-search-on-amazon-bedrock/"
+    },
+    {
+      "title": "Build a self-correcting Text-to-SQL agent with semantic caching on Amazon Bedrock",
+      "company": "AWS",
+      "date": "2026-12-22",
+      "time": "22:45 UTC",
+      "url": "https://aws.amazon.com/blogs/machine-learning/build-a-self-correcting-text-to-sql-agent-with-semantic-caching-on-amazon-bedrock/"
+    },
+    {
+      "title": "Author Dogwood policies in your coding agent for Amazon Bedrock AgentCore",
+      "company": "AWS",
+      "date": "2026-12-22",
+      "time": "21:40 UTC",
+      "url": "https://aws.amazon.com/blogs/machine-learning/author-dogwood-policies-in-your-coding-agent-for-amazon-bedrock-agentcore/"
+    },
+    {
+      "title": "The new ChatGPT for Financial Services gets smarter with GPT-6.3 Astra",
+      "company": "OpenAI",
+      "date": "2026-12-22",
+      "time": "19:00 UTC",
+      "url": "https://openai.com/index/chatgpt-financial-services-updates"
+    },
+    {
+      "title": "An update on OpenAI’s approach to safety cases",
+      "company": "OpenAI",
+      "date": "2026-12-22",
+      "time": "12:00 UTC",
+      "url": "https://openai.com/index/openai-safety-cases-update"
+    },
+    {
+      "title": "Opening an OpenAI Office in Canada",
+      "company": "OpenAI",
+      "date": "2026-12-22",
+      "time": "00:00 UTC",
+      "url": "https://openai.com/index/opening-an-openai-office-in-canada"
+    },
+    {
+      "title": "Introducing OpenAI Voyager",
+      "company": "OpenAI",
+      "date": "2026-12-21",
+      "time": "14:00 UTC",
+      "url": "https://openai.com/index/voyager"
+    },
+    {
+      "title": "GPT-Ada helps physicists make progress on decades-old problems",
+      "company": "OpenAI",
+      "date": "2026-12-21",
+      "time": "06:00 UTC",
+      "url": "https://openai.com/index/gpt-ada-physics"
+    },
+    {
+      "title": "The next generation of game development",
+      "company": "OpenAI",
+      "date": "2026-12-21",
+      "time": "05:44 UTC",
+      "url": "https://openai.com/index/next-generation-game-development"
+    },
+    {
+      "title": "Into the Omniverse: How Developers Turn Ideas Into Simulations With Frontier AI Agents",
+      "company": "NVIDIA",
+      "date": "2026-12-17",
+      "time": "17:00 UTC",
+      "url": "https://blogs.nvidia.com/blog/developers-simulation-frontier-ai-agents/"
+    },
+    {
+      "title": "What Should Companies Invest in When AI Models Keep Getting Better?",
+      "company": "NVIDIA",
+      "date": "2026-12-14",
+      "time": "17:00 UTC",
+      "url": "https://blogs.nvidia.com/blog/investing-when-models-keep-getting-better/"
+    }
+  ],
+  "sources": [
+    {
+      "name": "Hugging Face 热门开源模型",
+      "ok": true,
+      "count": 8
+    },
+    {
+      "name": "Hugging Face Daily Papers",
+      "ok": true,
+      "count": 8
+    },
+    {
+      "name": "GitHub AI 工具 Release",
+      "ok": true,
+      "count": 12
+    },
+    {
+      "name": "GitHub 新增高星 AI 仓库",
+      "ok": true,
+      "count": 8
+    },
+    {
+      "name": "官方 Statuspage 故障记录",
+      "ok": true,
+      "count": 10
+    },
+    {
+      "name": "Federal Register AI 规则",
+      "ok": true,
+      "count": 6
+    },
+    {
+      "name": "公司官方博客 Wire",
+      "ok": true,
+      "count": 18
+    }
+  ]
+}

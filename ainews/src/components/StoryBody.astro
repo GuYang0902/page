@@ -1,0 +1,29 @@
+---
+import type { Story } from '../data/types';
+interface Props { story: Story; backHref: string; backLabel: string; }
+const { story, backHref, backLabel } = Astro.props;
+const fmtDate = (d: string) => new Intl.DateTimeFormat('zh-CN', {
+  timeZone: 'UTC', year: 'numeric', month: 'long', day: 'numeric',
+}).format(new Date(d + 'T12:00:00Z'));
+---
+<article class="article">
+  <a class="back" href={backHref}>← {backLabel}</a>
+  <div class="lead-tag" style="margin-top: 16px;">{story.category}</div>
+  <h1>{story.title}</h1>
+  <p class="dek">{story.dek}</p>
+  <div class="meta"><span>By the AINews desk</span> · <span>{fmtDate(story.date)}</span> · <span>{story.readMin} min read</span> · 原文事实均附来源链接</div>
+  <div class="body">
+    {story.body.map((b) => {
+      if (b.kind === 'p') return <p>{b.text}</p>;
+      if (b.kind === 'h2') return <h2>{b.text}</h2>;
+      if (b.kind === 'quote') return <blockquote>{b.text}</blockquote>;
+      return <ul>{b.items.map((i) => <li>{i}</li>)}</ul>;
+    })}
+  </div>
+  <div class="sources-box">
+    <h2>Sources · 原始来源</h2>
+    <ul>
+      {story.sources.map((s) => <li><a href={s.url} target="_blank" rel="noopener noreferrer">{s.label} ↗</a></li>)}
+    </ul>
+  </div>
+</article>

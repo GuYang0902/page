@@ -30,6 +30,7 @@ export const HUB_CATEGORIES: HubCategory[] = [
     accent: '#7c5cff',
     items: [
       { name: '每日速览', url: 'https://news.guyang.site', desc: '每天 07:00 自动采集、编辑精编的六板块资讯', tags: ['新闻', '自动更新', '自建'], hot: true },
+      { name: 'AINews', url: 'https://ainews.guyang.site', desc: 'AI 垂直深度站：原创解读 + 模型/论文/发布/故障公开数据面板', tags: ['AI', '数据追踪', '自建'], hot: true },
       { name: '在线工具箱', url: 'https://guyang.site/tools', desc: '精确时间、倒计时、充电待机等本地运行小工具', tags: ['工具', '自建'], hot: true },
       { name: '充电待机屏', url: 'https://guyang.site/tools/standby', desc: '仿 iPhone StandBy 的横屏双槽氛围摆件', tags: ['待机', '全屏', '自建'], hot: true },
       { name: '个人博客', url: 'https://blog.guyang.site', desc: '文章、作品与相册', tags: ['博客', '写作'] },

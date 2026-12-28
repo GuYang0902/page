@@ -1,0 +1,39 @@
+---
+// 备案信息：统一读取 mysite/beian.json，改一处三站同时生效；行内展示，与站点信息同一行
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+interface BeianConfig {
+  icp: string;
+  icpUrl: string;
+  police?: string;
+  policeUrl?: string;
+}
+
+const config: BeianConfig = JSON.parse(
+  readFileSync(resolve(process.cwd(), '../beian.json'), 'utf-8')
+);
+---
+
+{config.icp && (
+  <span class="beian"><span aria-hidden="true"> · </span><a href={config.icpUrl} target="_blank" rel="noopener noreferrer">{config.icp}</a>{config.police && (
+    <><span aria-hidden="true"> · </span><a href={config.policeUrl || 'https://beian.mps.gov.cn/'} target="_blank" rel="noopener noreferrer">{config.police}</a></>
+  )}</span>
+)}
+
+<style>
+  .beian {
+    font-size: inherit;
+    color: inherit;
+    white-space: nowrap;
+  }
+  .beian a {
+    color: inherit;
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .beian a:hover {
+    color: var(--color-accent);
+    text-decoration: underline;
+  }
+</style>

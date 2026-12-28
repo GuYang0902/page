@@ -1,0 +1,56 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import DataPanel from '../components/DataPanel.astro';
+import trackersRaw from '../data/trackers.json';
+import type { TrackerData } from '../data/types';
+
+const trackers = trackersRaw as unknown as TrackerData;
+
+export function getStaticPaths() {
+  return [
+    { params: { tracker: 'models' }, props: { type: 'models', title: 'Trending open models', intro: '按 Hugging Face 公开模型库的趋势分排序，直达模型主页。', active: 'models' } },
+    { params: { tracker: 'research' }, props: { type: 'papers', title: 'Top papers today', intro: 'Hugging Face Daily Papers 按社区票数排序，直达论文与 arXiv 页面。', active: 'research' } },
+    { params: { tracker: 'releases' }, props: { type: 'releases', title: 'Tool releases', intro: '17 个主流 AI 开源工具的最新 GitHub Release。', active: 'releases' } },
+    { params: { tracker: 'repos' }, props: { type: 'repos', title: 'New AI repos gaining stars', intro: '近 14 天新建、Star 增长最快的 AI 开源仓库。', active: 'repos' } },
+    { params: { tracker: 'status' }, props: { type: 'outages', title: 'Outage log', intro: 'Claude / OpenAI / GitHub 官方状态页上的故障事件。', active: 'status' } },
+    { params: { tracker: 'policy' }, props: { type: 'policy', title: 'US AI rules', intro: '美国联邦公报（Federal Register）中与 AI 相关的新增规则与通知。', active: 'policy' } },
+    { params: { tracker: 'wire' }, props: { type: 'wire', title: 'Company news · Wire', intro: '来自公司官方博客的标题与链接，不转载正文。', active: 'wire' } },
+  ] as const;
+}
+
+const { type, title, intro, active } = Astro.props;
+const companies = [...new Set(trackers.wire.map((w) => w.company))];
+---
+<BaseLayout title={`${title} — AINews`} description={intro} active={active}>
+  <div class="page-intro">
+    <h1>{title}</h1>
+    <p>{intro} 数据更新于 {trackers.updatedAt.slice(0, 16).replace('T', ' ')} UTC。</p>
+  </div>
+
+  {type === 'wire' && (
+    <div class="filter-row">
+      <a href="/wire/" class="active" data-co="all">全部</a>
+      {companies.map((co) => <a href={`/wire/?company=${encodeURIComponent(co)}`} data-co={co}>{co}</a>)}
+    </div>
+  )}
+
+  <section class="section" style="padding-top: 16px;">
+    <DataPanel type={type} limit={60} />
+  </section>
+</BaseLayout>
+
+{type === 'wire' && (
+  <script>
+    const params = new URLSearchParams(location.search);
+    const co = params.get('company') || 'all';
+    document.querySelectorAll<HTMLAnchorElement>('.filter-row a').forEach((a) => {
+      a.classList.toggle('active', a.dataset.co === co);
+    });
+    if (co !== 'all') {
+      document.querySelectorAll<HTMLLIElement>('.wire-list li').forEach((li) => {
+        const el = li.querySelector('.co');
+        if (el && el.textContent?.trim() !== co) li.style.display = 'none';
+      });
+    }
+  </script>
+)}

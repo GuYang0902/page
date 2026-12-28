@@ -1,6 +1,6 @@
 # MySite — 三站 + 后端
 
-个人站点集群：主站、独立博客、每日速览三个 Astro 5 静态站，配一个 ASP.NET Core 后端（短链服务）。三站共用设计令牌与明暗主题，通过子域名 + nginx 分发。
+个人站点集群：主站、独立博客、每日速览、AINews 四个 Astro 5 静态站，配一个 ASP.NET Core 后端（短链服务）。各站共用子域名 + nginx 分发与全站 HTTPS，主站/博客/每日速览共用设计令牌与明暗主题。
 
 > GitHub 仓库：https://github.com/GuYang0902/page （`main` 分支）；项目按目录分站：site / blog / news / backend / deploy。
 
@@ -10,12 +10,13 @@
 |---|---|---|---|
 | `site/` | `guyang.site` | 主站：首页 / 工具 / 关于；15 个纯前端工具 + 1 个后端短链工具；`/api/` 反代后端 | 21 |
 | `blog/` | `blog.guyang.site` | 独立博客：长滚动首页、文章、作品、相册、关于；`/posts/` 等路径由主站 301 兼容 | 9 |
-| `news/` | `news.guyang.site` | 每日速览：后台式左右分栏，左侧日期时间轴（可收为 0 + 悬浮展开），右侧当日 7 板块资讯 + One More Thing + 跨日期搜索 | 2（随日期增长） |
+| `news/` | `news.guyang.site` | 每日速览：后台式左右分栏，左侧日期时间轴（可收为 0 + 悬浮展开），右侧当日 6 板块资讯 + One More Thing + 跨日期搜索 | 2（随日期增长） |
+| `ainews/` | `ainews.guyang.site` | AINews：参考 Machine Notes 的 AI 垂直站，原创解读 / Why it matters / Explainers + 7 个公开数据追踪面板 + 公司 Wire + 全站搜索 | 23（随数据增长） |
 | `backend/` | `:5055` | ASP.NET Core 10 Minimal API + SQLite，四层洋葱架构，提供短链服务 | — |
-| `deploy/` | — | nginx 三站配置、一键部署脚本、SSH 密钥、运维交付说明 | — |
+| `deploy/` | — | nginx 四站配置、一键部署脚本、SSH 密钥、运维交付说明 | — |
 | `_legacy/` | — | 早期单站版归档，不再维护 | — |
 
-三个 Astro 站均独立 `npm install` / `npm run build`，无共享 node_modules。
+四个 Astro 站均独立 `npm install` / `npm run build`，无共享 node_modules。
 
 ## 技术栈
 
@@ -58,7 +59,13 @@ dotnet run --project MySite.Web    # http://127.0.0.1:5055
 - **新增一天**：只加一个 `src/data/days/YYYY-MM-DD.ts`（含当日 sections、links、omt、stats、sources、note），`import.meta.glob` 自动汇总时间轴、日期页与 `/search-index.json`，不用改布局代码
 - **日期路由**：`/` 渲染最新一天，`/YYYY/MM/DD/` 为独立静态页，可分享收藏
 - **跨日期搜索**：`Ctrl+K` 或 `/` 唤起，按关键词 + 板块筛选，结果直达对应日期的具体卡片
-- 7 个板块：AI / 开发者开源 / 财经 / 时事 / 科技 / 娱乐 / 亲子旅行 + One More Thing 彩蛋
+- 6 个板块：AI / 开发者开源 / 财经 / 时事 / 科技 / 亲子旅行 + One More Thing 彩蛋
+
+### AINews `ainews/`（AI 垂直深度站）
+- **编辑内容**：`src/data/editorial.ts` 维护 Lead + Why it matters + 侧栏 + Latest news + Explainers，每篇附原始来源链接，静态生成 `/news/<slug>/` 与 `/explainers/<slug>/`
+- **公开数据**：`npm run fetch-data`（`scripts/fetch-data.mjs`）采集 HF 热门模型与 Daily Papers、GitHub Releases、新增高星 AI 仓库、Claude/OpenAI/GitHub 状态页、Federal Register、OpenAI/AWS/NVIDIA 官方 RSS → `src/data/trackers.json`；单源失败自动沿用上次数据
+- **页面路由**：`/` 首页、`[tracker].astro` 生成 7 个追踪列表页（models / research / releases / repos / status / policy / wire）、`/search-index.json` 全站搜索索引
+- **视觉**：浅色报纸编辑风，支持明暗主题切换，CSS 内联避免首屏闪烁
 
 ### 后端 `backend/`
 ```text
@@ -76,14 +83,15 @@ API：`GET /api/health`、`POST /api/shorten`、`GET /api/{code}`（302），统
 ./deploy/deploy.sh news      # 每日速览（默认）
 ./deploy/deploy.sh site      # 主站
 ./deploy/deploy.sh blog      # 博客
-./deploy/deploy.sh all       # 三站全部
+./deploy/deploy.sh ainews    # AI 垂直站
+./deploy/deploy.sh all       # 四站全部
 
 # 改 nginx 时同步配置并重载
 scp -i deploy/ssh/deploy_ed25519 deploy/nginx.conf root@8.153.181.249:/etc/nginx/sites-available/mysite
 ssh -i deploy/ssh/deploy_ed25519 root@8.153.181.249 "nginx -t && systemctl reload nginx"
 ```
 
-远程目录映射：`site/` → `/var/www/mysite/site`、`blog/` → `/var/www/mysite/blog`、`news/` → `/var/www/mysite/news`。`search-index.json` 设 `no-cache`，静态资源 30 天长缓存，HTML 不缓存。详见 `deploy/部署交付说明.md`。
+远程目录映射：`site/` → `/var/www/mysite/site`、`blog/` → `/var/www/mysite/blog`、`news/` → `/var/www/mysite/news`、`ainews/` → `/var/www/mysite/ainews`。`search-index.json` 设 `no-cache`，静态资源 30 天长缓存，HTML 不缓存。四站均启用 Let's Encrypt HTTPS，80 端口 301 跳转 443。详见 `deploy/部署交付说明.md`。
 
 ## 验证状态（2026-12-22）
 

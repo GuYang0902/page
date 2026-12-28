@@ -1,0 +1,117 @@
+---
+import trackersRaw from '../data/trackers.json';
+import type { TrackerData } from '../data/types';
+
+interface Props {
+  type: 'models' | 'papers' | 'releases' | 'repos' | 'outages' | 'policy' | 'wire';
+  limit?: number;
+}
+
+const { type, limit = 8 } = Astro.props;
+const data = trackersRaw as unknown as TrackerData;
+
+const meta: Record<Props['type'], { title: string; src: string; srcUrl: string; note: string }> = {
+  models: { title: 'Trending open models', src: 'Hugging Face →', srcUrl: '/models/', note: '按 Hugging Face 趋势分排序 · 数据来自公开模型库' },
+  papers: { title: 'Top papers today', src: 'All papers →', srcUrl: '/research/', note: '按 Hugging Face Daily Papers 票数排序' },
+  releases: { title: 'Tool releases', src: 'All releases →', srcUrl: '/releases/', note: '17 个主流 AI 开源工具的 GitHub 最新 Release' },
+  repos: { title: 'New AI repos gaining stars', src: 'All →', srcUrl: '/repos/', note: '近 14 天新建、Star 增长最快的 AI 仓库' },
+  outages: { title: 'Latest outages', src: 'Outage log →', srcUrl: '/status/', note: 'Claude / OpenAI / GitHub 官方状态页' },
+  policy: { title: 'US AI rules', src: 'Federal Register →', srcUrl: '/policy/', note: '美国联邦公报中与 AI 相关的新增文件' },
+  wire: { title: 'Company news', src: 'All wire →', srcUrl: '/wire/', note: 'Headlines and links only, straight from company newsrooms.' },
+};
+const m = meta[type];
+
+function fmt(n: number) {
+  return n >= 1000 ? (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : String(n);
+}
+---
+
+<div class="data-panel">
+  <div class="panel-head">
+    <h3>{m.title}</h3>
+    <a class="src" href={m.srcUrl}>{m.src}</a>
+  </div>
+  <p class="panel-note">{m.note}</p>
+
+  {type === 'models' && (
+    <ol class="rank-list">
+      {data.models.slice(0, limit).map((it, i) => (
+        <li><a href={it.url} target="_blank" rel="noopener noreferrer">
+          <span class="num">{String(i + 1).padStart(2, '0')}</span>
+          <span class="name">{it.name}<span class="sub">{it.author}{it.pipeline ? ` · ${it.pipeline}` : ''}</span></span>
+          <span class="val">♥ {fmt(it.likes)}</span>
+        </a></li>
+      ))}
+    </ol>
+  )}
+
+  {type === 'papers' && (
+    <ol class="rank-list">
+      {data.papers.slice(0, limit).map((it, i) => (
+        <li><a href={it.url} target="_blank" rel="noopener noreferrer">
+          <span class="num">{String(i + 1).padStart(2, '0')}</span>
+          <span class="name">{it.title}<span class="sub">{it.authors} · arXiv {it.id}</span></span>
+          <span class="val up">▲ {it.upvotes}</span>
+        </a></li>
+      ))}
+    </ol>
+  )}
+
+  {type === 'releases' && (
+    <ul class="feed-list">
+      {data.releases.slice(0, limit).map((it) => (
+        <li><a href={it.url} target="_blank" rel="noopener noreferrer">
+          <b>{it.tool}</b> {it.tag}
+          <span class="meta">{it.date} · {it.repo}</span>
+        </a></li>
+      ))}
+    </ul>
+  )}
+
+  {type === 'repos' && (
+    <ol class="rank-list">
+      {data.repos.slice(0, limit).map((it, i) => (
+        <li><a href={it.url} target="_blank" rel="noopener noreferrer">
+          <span class="num">{String(i + 1).padStart(2, '0')}</span>
+          <span class="name">{it.name}<span class="sub">{it.owner} · {it.language}{it.description ? ` · ${it.description.slice(0, 70)}` : ''}</span></span>
+          <span class="val">★ {fmt(it.stars)}</span>
+        </a></li>
+      ))}
+    </ol>
+  )}
+
+  {type === 'outages' && (
+    <ul class="feed-list">
+      {data.outages.slice(0, limit).map((it) => (
+        <li><a href={it.url} target="_blank" rel="noopener noreferrer">
+          {it.title}
+          <span class="meta">{it.date} · <b>{it.service}</b><span class={`badge ${it.impact}`}>{it.impact}</span></span>
+        </a></li>
+      ))}
+    </ul>
+  )}
+
+  {type === 'policy' && (
+    <ul class="feed-list">
+      {data.policy.slice(0, limit).map((it) => (
+        <li><a href={it.url} target="_blank" rel="noopener noreferrer">
+          {it.title}
+          <span class="meta">{it.date} · <b>{it.type}</b> · {it.agency}</span>
+        </a></li>
+      ))}
+    </ul>
+  )}
+
+  {type === 'wire' && (
+    <ul class="wire-list">
+      {data.wire.slice(0, limit).map((it) => (
+        <li>
+          <span class="time">{it.time ? it.time.replace(' UTC', '') : it.date.slice(5)}</span>
+          <span class="co">{it.company}</span>
+          <span class="title"><a href={it.url} target="_blank" rel="noopener noreferrer">{it.title}</a></span>
+          <span class="src"><a href={it.url} target="_blank" rel="noopener noreferrer">Source</a></span>
+        </li>
+      ))}
+    </ul>
+  )}
+</div>

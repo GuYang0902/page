@@ -1,0 +1,17 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import StoryBody from '../../components/StoryBody.astro';
+import { lead, leadAside, latest } from '../../data/editorial';
+
+export function getStaticPaths() {
+  return [lead, ...leadAside, ...latest].map((story) => ({
+    params: { slug: story.slug },
+    props: { story },
+  }));
+}
+
+const { story } = Astro.props;
+---
+<BaseLayout title={`${story.title} — AINews`} description={story.dek} active="news">
+  <StoryBody story={story} backHref="/news/" backLabel="All news" />
+</BaseLayout>
