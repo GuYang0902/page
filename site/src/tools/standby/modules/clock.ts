@@ -1,4 +1,5 @@
 import type { StandbyModule } from '../types';
+import { observeFitText } from '../fitText';
 
 const WEEK = ['日', '一', '二', '三', '四', '五', '六'];
 
@@ -48,9 +49,14 @@ const clock: StandbyModule = {
       }
       if (p.showSeconds) ssEl.textContent = String(d.getSeconds()).padStart(2, '0');
     };
+    const fit = observeFitText(el, ['.clk-time', '.clk-date'], 22);
     tick();
+    fit.refit();
     const timer = window.setInterval(tick, 1000);
-    return () => clearInterval(timer);
+    return () => {
+      clearInterval(timer);
+      fit.destroy();
+    };
   },
 };
 

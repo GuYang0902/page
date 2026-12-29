@@ -128,7 +128,7 @@ export function mountStandby(root: HTMLElement): void {
   }
 
   // 夜间模式随时间自动切换
-  const nightTimer = window.setInterval(applyAppearance, 60000);
+  window.setInterval(applyAppearance, 60000);
 
   // 无操作变暗（对标 StandBy 的自动熄屏）
   let dimTimer = 0;

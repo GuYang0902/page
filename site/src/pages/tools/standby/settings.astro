@@ -278,7 +278,7 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
   import { loadConfig, saveConfig, resetConfig, exportJSON, importJSON, type StandbyConfig } from '../../../tools/standby/config';
   import { MODULES, getModule } from '../../../tools/standby/modules/registry';
   import { addPhoto, listPhotos, deletePhoto, type PhotoRec } from '../../../tools/standby/photoStore';
-  import type { FieldDef, ModuleProps } from '../../../tools/standby/types';
+  import type { FieldDef, ModuleInstance, ModuleProps } from '../../../tools/standby/types';
 
   const el = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
   const input = (id: string) => el<HTMLInputElement>(id);
@@ -372,7 +372,7 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
     if (!list.length) {
       box.innerHTML = `<p class="st-tip">空槽位，展示页会显示提示文字。</p>`;
     }
-    list.forEach((inst, i) => {
+    list.forEach((inst: ModuleInstance, i: number) => {
       const mod = getModule(inst.id);
       const item = document.createElement('div');
       item.className = 'mod-item';

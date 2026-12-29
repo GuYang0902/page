@@ -3,6 +3,7 @@
  * 沿用 exact-time/config.ts 的容错模式：损坏数据回退默认值。
  */
 import type { ModuleInstance, ModuleProps, StandbyConfig } from './types';
+export type { StandbyConfig };
 
 const KEY = 'standby-config';
 

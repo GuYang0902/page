@@ -154,7 +154,12 @@ const tool = getTool('standby')!;
   }
   :global(.m-clock .clk-ss) { font-size: 0.3em; color: var(--sb-accent); margin-left: 0.08em; }
   :global(.m-clock .clk-ap) { font-size: 0.25em; opacity: 0.6; margin-left: 0.12em; }
-  :global(.m-clock .clk-date) { font-size: clamp(15px, 2.2vw, 24px); opacity: 0.85; }
+  :global(.m-clock .clk-date) {
+    font-size: clamp(15px, 2.2vw, 24px);
+    opacity: 0.85;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
   :global(.clk-swap) { animation: sb-swap 0.6s ease; }
 
   /* 照片幻灯片 */
@@ -221,8 +226,19 @@ const tool = getTool('standby')!;
   :global(.m-weather .wx-err span) { font-size: 13px; opacity: 0.8; }
 
   /* 日历 */
-  :global(.m-calendar .cal-big) { font-size: min(6rem, 11vw); font-weight: 500; line-height: 1.1; }
-  :global(.m-calendar .cal-sub) { opacity: 0.75; font-size: 17px; }
+  :global(.m-calendar .cal-big) {
+    display: inline-flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 0.14em;
+    white-space: nowrap;
+    font-size: min(6rem, 11vw);
+    font-weight: 500;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+  }
+  :global(.m-calendar .cal-big i) { font-style: normal; font-size: 0.52em; opacity: 0.72; }
+  :global(.m-calendar .cal-sub) { opacity: 0.75; font-size: 17px; white-space: nowrap; }
   :global(.m-calendar .cal-bar) {
     width: min(320px, 60%);
     height: 4px;
@@ -273,6 +289,7 @@ const tool = getTool('standby')!;
       grid-template-columns: 1fr;
       grid-template-rows: 1fr 1fr;
     }
+    :global(.sb-mod) { padding: 20px; gap: 10px; }
     :global(.m-clock .clk-time) { font-size: min(7rem, 22vw); }
   }
 </style>
